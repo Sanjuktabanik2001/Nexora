@@ -1,0 +1,90 @@
+// ============================================
+// COLOR PALETTE
+// ============================================
+
+// Brand Colors
+$primary:        #6c63ff;
+$primary-dark:   #4b44cc;
+$primary-light:  #9d97ff;
+
+$secondary:      #00d4aa;
+$secondary-dark: #00a884;
+
+// Backgrounds
+$bg-dark:        #0f0f1a;
+$bg-card:        #1a1a2e;
+$bg-card-hover:  #22223a;
+$bg-sidebar:     #16213e;
+$bg-input:       #1e1e36;
+
+// Text
+$text-primary:   #f0f0f0;
+$text-secondary: #a0a0b8;
+$text-muted:     #5e5e7a;
+
+// Status
+$success:        #28c76f;
+$warning:        #ff9f43;
+$danger:         #ea5455;
+$info:           #00cfe8;
+
+// Borders
+$border-color:    #2a2a4a;
+$border-radius:   12px;
+$border-radius-sm: 8px;
+$border-radius-lg: 20px;
+
+
+// ============================================
+// TYPOGRAPHY
+// ============================================
+$font-family:    'Inter', 'Segoe UI', sans-serif;
+$font-size-xs:   0.75rem;
+$font-size-sm:   0.875rem;
+$font-size-base: 1rem;
+$font-size-lg:   1.125rem;
+$font-size-xl:   1.5rem;
+$font-size-2xl:  2rem;
+$font-size-3xl:  2.5rem;
+
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semi:   600;
+$font-weight-bold:   700;
+
+
+// ============================================
+// SPACING
+// ============================================
+$spacing-xs:  4px;
+$spacing-sm:  8px;
+$spacing-md:  16px;
+$spacing-lg:  24px;
+$spacing-xl:  32px;
+$spacing-2xl: 48px;
+$spacing-3xl: 64px;
+
+
+// ============================================
+// LAYOUT
+// ============================================
+$sidebar-width:     260px;
+$sidebar-collapsed: 72px;
+$topbar-height:     64px;
+
+
+// ============================================
+// TRANSITIONS
+// ============================================
+$transition-fast: 0.15s ease;
+$transition-base: 0.25s ease;
+$transition-slow: 0.4s ease;
+
+
+// ============================================
+// SHADOWS
+// ============================================
+$shadow-sm:   0 2px 8px rgba(0, 0, 0, 0.3);
+$shadow-md:   0 4px 20px rgba(0, 0, 0, 0.4);
+$shadow-lg:   0 8px 40px rgba(0, 0, 0, 0.5);
+$shadow-glow: 0 0 20px rgba(108, 99, 255, 0.35);

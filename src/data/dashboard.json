@@ -1,0 +1,28 @@
+{
+  "stats": [
+    { "icon": "🔥", "labelKey": "dashboard.streak",    "value": "7",   "color": "#ff9f43", "bg": "rgba(255,159,67,0.12)" },
+    { "icon": "✅", "labelKey": "dashboard.completed",  "value": "24",  "color": "#28c76f", "bg": "rgba(40,199,111,0.12)" },
+    { "icon": "📊", "labelKey": "dashboard.score",      "value": "82%", "color": "#00cfe8", "bg": "rgba(0,207,232,0.12)"  },
+    { "icon": "⏱️", "labelKey": "dashboard.hoursLearned", "value": "14", "color": "#6c63ff", "bg": "rgba(108,99,255,0.12)" }
+  ],
+  "topicProgress": [
+    { "label": "MongoDB",    "pct": 75, "color": "#28c76f" },
+    { "label": "Express.js", "pct": 60, "color": "#00cfe8" },
+    { "label": "React",      "pct": 90, "color": "#6c63ff" },
+    { "label": "Node.js",    "pct": 45, "color": "#ff9f43" }
+  ],
+  "quickCards": [
+    { "icon": "📚", "title": "MERN Topics",    "desc": "9 topics covering MongoDB, Express, React & Node.js", "footer": "Browse all topics →", "path": "/dashboard/topics"     },
+    { "icon": "🧩", "title": "Take a Quiz",     "desc": "5 quizzes to test your MERN knowledge",               "footer": "Start a quiz →",      "path": "/dashboard/quizzes"    },
+    { "icon": "🃏", "title": "Flashcards",      "desc": "Quick-recall cards for key concepts",                  "footer": "Study flashcards →",  "path": "/dashboard/flashcards" },
+    { "icon": "📄", "title": "Documents",       "desc": "Cheatsheets and reference guides",                     "footer": "View documents →",    "path": "/dashboard/documents"  },
+    { "icon": "🎯", "title": "Daily Challenge", "desc": "Today's challenge: Build a REST API with Express",     "footer": "Start challenge →",   "path": "/dashboard/quizzes"    },
+    { "icon": "📈", "title": "Your Progress",   "desc": "Track your learning journey and streaks",              "footer": "View details →",      "path": "/dashboard/profile"    }
+  ],
+  "activity": [
+    { "text": "Completed \"React Hooks\" topic",      "time": "2h ago",     "color": "#6c63ff" },
+    { "text": "Scored 90% on Express.js Quiz",        "time": "5h ago",     "color": "#28c76f" },
+    { "text": "Reviewed 20 MongoDB flashcards",       "time": "Yesterday",  "color": "#00cfe8" },
+    { "text": "Read \"Node.js Event Loop\" document", "time": "2 days ago", "color": "#ff9f43" }
+  ]
+}

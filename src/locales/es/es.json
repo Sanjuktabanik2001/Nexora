@@ -1,0 +1,49 @@
+{
+  "app": {
+    "name": "Nexora",
+    "tagline": "Domina MERN Stack, Paso a Paso"
+  },
+  "auth": {
+    "login": "Iniciar Sesión",
+    "register": "Registrarse",
+    "email": "Correo Electrónico",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar Contraseña",
+    "fullName": "Nombre Completo",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "noAccount": "¿No tienes una cuenta?",
+    "hasAccount": "¿Ya tienes una cuenta?",
+    "signIn": "Entrar",
+    "signUp": "Registrarse",
+    "loginSuccess": "¡Bienvenido de vuelta!",
+    "loggingIn": "Iniciando sesión..."
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "topics": "Temas",
+    "quizzes": "Cuestionarios",
+    "flashcards": "Tarjetas",
+    "documents": "Documentos",
+    "profile": "Perfil",
+    "logout": "Cerrar Sesión"
+  },
+  "dashboard": {
+    "welcome": "Bienvenido de vuelta",
+    "progress": "Tu Progreso",
+    "continuelearning": "Continuar Aprendiendo",
+    "streak": "Días Seguidos",
+    "completed": "Completado",
+    "score": "Puntuación Media",
+    "hoursLearned": "Horas Aprendidas"
+  },
+  "common": {
+    "loading": "Cargando...",
+    "error": "Algo salió mal",
+    "retry": "Reintentar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "start": "Comenzar"
+  }
+}

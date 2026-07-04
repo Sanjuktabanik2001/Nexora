@@ -1,0 +1,265 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ── Sidebar shell ──────────────────────────────────────────────
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: $sidebar-width;
+  background: $bg-sidebar;
+  border-right: 1px solid $border-color;
+  @include flex-col;
+  transition: width $transition-base;
+  z-index: 100;
+  @include custom-scrollbar;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  // Collapsed state — controlled by .collapsed class on the element
+  &.collapsed {
+    width: $sidebar-collapsed;
+
+    .navLabel,
+    .brandName,
+    .sectionTitle,
+    .logoutLabel {
+      display: none;
+    }
+
+    .navItem {
+      justify-content: center;
+      padding: $spacing-md;
+    }
+
+    .brand {
+      justify-content: center;
+      padding: $spacing-md;
+    }
+
+    .logoutBtn {
+      justify-content: center;
+      padding: $spacing-md;
+    }
+  }
+
+  @include tablet {
+    // On tablet/mobile, sidebar hides off-screen and slides in
+    transform: translateX(-100%);
+    &.mobileOpen {
+      transform: translateX(0);
+    }
+  }
+}
+
+// ── Brand area at the top ──────────────────────────────────────
+.brand {
+  @include flex-between;
+  padding: $spacing-lg $spacing-md;
+  border-bottom: 1px solid $border-color;
+  min-height: $topbar-height;
+  flex-shrink: 0;
+}
+
+.brandLeft {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.brandIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  @include gradient-bg;
+  @include flex-center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  box-shadow: $shadow-glow;
+}
+
+.brandName {
+  @include gradient-text;
+  font-size: $font-size-base;
+  font-weight: $font-weight-bold;
+  white-space: nowrap;
+}
+
+// Collapse toggle button
+.collapseBtn {
+  background: none;
+  border: none;
+  color: $text-muted;
+  cursor: pointer;
+  padding: $spacing-xs;
+  border-radius: $border-radius-sm;
+  @include flex-center;
+  transition: all $transition-fast;
+  flex-shrink: 0;
+
+  &:hover {
+    color: $text-primary;
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+// ── Navigation ─────────────────────────────────────────────────
+.nav {
+  @include flex-col;
+  padding: $spacing-md $spacing-sm;
+  gap: $spacing-xs;
+  flex: 1;
+}
+
+.sectionTitle {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: $spacing-md $spacing-sm $spacing-xs;
+  white-space: nowrap;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $border-radius-sm;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all $transition-fast;
+  text-decoration: none;
+  position: relative;
+  white-space: nowrap;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: $text-primary;
+  }
+
+  // Active state
+  &.active {
+    background: rgba(108, 99, 255, 0.15);
+    color: $primary-light;
+
+    // Left accent bar
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 20%;
+      height: 60%;
+      width: 3px;
+      background: $primary;
+      border-radius: 0 2px 2px 0;
+    }
+  }
+}
+
+.navIcon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.navLabel {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+// Badge on nav item (e.g. quiz count)
+.navBadge {
+  margin-left: auto;
+  background: $primary;
+  color: #fff;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  padding: 2px 7px;
+  border-radius: 10px;
+  line-height: 1.4;
+}
+
+// ── Bottom: user + logout ──────────────────────────────────────
+.sidebarBottom {
+  border-top: 1px solid $border-color;
+  padding: $spacing-md $spacing-sm;
+  @include flex-col;
+  gap: $spacing-sm;
+}
+
+.userInfo {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-sm;
+  border-radius: $border-radius-sm;
+  overflow: hidden;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  @include gradient-bg;
+  @include flex-center;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.userName {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $text-primary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.userEmail {
+  font-size: $font-size-xs;
+  color: $text-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.logoutBtn {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $border-radius-sm;
+  color: $text-muted;
+  cursor: pointer;
+  background: none;
+  border: none;
+  width: 100%;
+  transition: all $transition-fast;
+  white-space: nowrap;
+
+  &:hover {
+    background: rgba(234, 84, 85, 0.1);
+    color: $danger;
+  }
+}
+
+.logoutLabel {
+  font-size: $font-size-sm;
+}
+
+// ── Mobile overlay ─────────────────────────────────────────────
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 99;
+
+  @include tablet {
+    display: block;
+  }
+}

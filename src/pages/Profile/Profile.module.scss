@@ -1,0 +1,298 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ── Page ───────────────────────────────────────────────────────
+.profilePage {
+  @include flex-col;
+  gap: $spacing-xl;
+}
+
+// ── Top row: avatar card + stats side by side ──────────────────
+.topRow {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: $spacing-xl;
+  align-items: start;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── Avatar card ────────────────────────────────────────────────
+.avatarCard {
+  @include card;
+  @include flex-col;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-2xl $spacing-xl;
+  text-align: center;
+}
+
+.avatarCircle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  @include gradient-bg;
+  @include flex-center;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: #fff;
+  box-shadow: $shadow-glow;
+  flex-shrink: 0;
+  margin-bottom: $spacing-xs;
+}
+
+.userName  { font-size: $font-size-xl; font-weight: $font-weight-bold; color: $text-primary; }
+.userEmail { font-size: $font-size-sm; color: $text-muted; margin-top: -$spacing-xs; }
+
+.userBio {
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  line-height: 1.6;
+  max-width: 260px;
+}
+
+.joinDate {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $font-size-xs;
+  color: $text-muted;
+}
+
+.editBtn {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  background: none;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  padding: $spacing-xs $spacing-lg;
+  border-radius: 20px;
+  font-size: $font-size-sm;
+  cursor: pointer;
+  transition: all $transition-fast;
+  margin-top: $spacing-xs;
+
+  &:hover {
+    border-color: $primary;
+    color: $primary-light;
+    background: rgba(108, 99, 255, 0.08);
+  }
+}
+
+// ── Edit form ──────────────────────────────────────────────────
+.editForm {
+  @include flex-col;
+  gap: $spacing-md;
+  width: 100%;
+  text-align: left;
+}
+
+.field {
+  @include flex-col;
+  gap: $spacing-xs;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+}
+
+.input {
+  @include input-style;
+  height: 42px;
+}
+
+.textarea {
+  @include input-style;
+  height: auto;
+  resize: vertical;
+  padding-top: $spacing-sm;
+  padding-bottom: $spacing-sm;
+  line-height: 1.6;
+}
+
+.editActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-sm;
+  margin-top: $spacing-xs;
+}
+
+.saveBtn {
+  @include btn-primary;
+  height: 40px;
+  font-size: $font-size-sm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-xs;
+}
+
+.cancelBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-xs;
+  background: none;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  height: 40px;
+  border-radius: $border-radius-sm;
+  font-size: $font-size-sm;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    border-color: $danger;
+    color: $danger;
+    background: rgba(234, 84, 85, 0.08);
+  }
+}
+
+// ── Stats section ──────────────────────────────────────────────
+.statsSection {
+  @include flex-col;
+  gap: $spacing-lg;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $spacing-md;
+
+  @include mobile {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.statCard {
+  @include card;
+  @include flex-col;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-lg $spacing-md;
+  transition: transform $transition-fast;
+
+  &:hover { transform: translateY(-3px); }
+}
+
+.statIcon  { font-size: 1.75rem; line-height: 1; }
+.statValue { font-size: $font-size-xl; font-weight: $font-weight-bold; color: $text-primary; }
+.statLabel { font-size: $font-size-xs; color: $text-muted; text-align: center; }
+
+// ── Shared section card ────────────────────────────────────────
+.sectionCard {
+  @include card;
+  padding: $spacing-xl;
+  @include flex-col;
+  gap: $spacing-lg;
+}
+
+.sectionTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semi;
+  color: $text-primary;
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.achievementCount {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-normal;
+  color: $text-muted;
+  margin-left: auto;
+}
+
+// ── Topic progress ─────────────────────────────────────────────
+.progressList {
+  @include flex-col;
+  gap: $spacing-md;
+}
+
+.progressItem {
+  @include flex-col;
+  gap: $spacing-xs;
+}
+
+.progressMeta {
+  @include flex-between;
+}
+
+.progressLabel {
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.progressPct {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semi;
+  color: $text-primary;
+}
+
+.progressTrack {
+  height: 8px;
+  background: $border-color;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, $primary, $secondary);
+  border-radius: 4px;
+  transition: width $transition-slow;
+}
+
+// ── Achievements grid ──────────────────────────────────────────
+.achievementsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: $spacing-md;
+}
+
+.achievementCard {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-md;
+  border-radius: $border-radius-sm;
+  border: 1px solid $border-color;
+  background: $bg-card;
+  transition: all $transition-fast;
+
+  &:hover:not(.locked) {
+    border-color: $primary;
+    background: rgba(108, 99, 255, 0.06);
+  }
+}
+
+// Locked achievement — greyed out
+.locked {
+  opacity: 0.4;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+
+.achievementIcon { font-size: 1.75rem; line-height: 1; flex-shrink: 0; }
+
+.achievementInfo {
+  @include flex-col;
+  gap: 2px;
+  flex: 1;
+}
+
+.achievementLabel { font-size: $font-size-sm; font-weight: $font-weight-semi; color: $text-primary; }
+.achievementDesc  { font-size: $font-size-xs; color: $text-muted; }
+
+.lockIcon { font-size: 1rem; margin-left: auto; flex-shrink: 0; }

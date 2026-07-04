@@ -1,0 +1,46 @@
+@use 'variables' as *;
+@use 'reset';
+@use 'typography';
+
+// Global body styles
+body {
+  background-color: $bg-dark;
+  color: $text-primary;
+  font-family: $font-family;
+  min-height: 100vh;
+}
+
+// Utility classes
+.text-primary   { color: $primary !important; }
+.text-secondary { color: $secondary !important; }
+.text-muted     { color: $text-muted !important; }
+.text-success   { color: $success !important; }
+.text-danger    { color: $danger !important; }
+.text-warning   { color: $warning !important; }
+
+.text-center { text-align: center; }
+.text-right  { text-align: right; }
+
+.mt-1 { margin-top: $spacing-sm; }
+.mt-2 { margin-top: $spacing-md; }
+.mt-3 { margin-top: $spacing-lg; }
+.mt-4 { margin-top: $spacing-xl; }
+
+.mb-1 { margin-bottom: $spacing-sm; }
+.mb-2 { margin-bottom: $spacing-md; }
+.mb-3 { margin-bottom: $spacing-lg; }
+.mb-4 { margin-bottom: $spacing-xl; }
+
+.d-flex         { display: flex; }
+.align-center   { align-items: center; }
+.justify-center { justify-content: center; }
+.flex-col       { flex-direction: column; }
+.gap-1          { gap: $spacing-sm; }
+.gap-2          { gap: $spacing-md; }
+.gap-3          { gap: $spacing-lg; }
+
+// Page wrapper
+.page-wrapper {
+  min-height: 100vh;
+  background: $bg-dark;
+}

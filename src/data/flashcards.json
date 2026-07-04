@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "category": "mongodb",
+    "icon": "🍃",
+    "title": "MongoDB Essentials",
+    "cardCount": 6,
+    "cards": [
+      { "front": "What is a MongoDB Collection?", "back": "A collection is a group of MongoDB documents, equivalent to a table in relational databases. Collections don't enforce a schema." },
+      { "front": "What is a Document in MongoDB?", "back": "A document is a record in MongoDB stored as BSON (Binary JSON). It's a set of key-value pairs, like a row in SQL." },
+      { "front": "What does the $set operator do?", "back": "$set updates the value of a field. If the field doesn't exist, it creates it. Example: { $set: { name: 'Alice' } }" },
+      { "front": "What is an Index in MongoDB?", "back": "An index improves query performance by storing a small portion of the data in an easy-to-traverse form. Without indexes, MongoDB scans every document." },
+      { "front": "What is the Aggregation Pipeline?", "back": "A framework for data aggregation using stages like $match, $group, $sort and $project to transform documents into summarized results." },
+      { "front": "What does mongoose.connect() do?", "back": "It connects your Node.js application to a MongoDB database using a connection string. Must be called before any DB operations." }
+    ]
+  },
+  {
+    "id": 2,
+    "category": "express",
+    "icon": "⚡",
+    "title": "Express.js Quick Reference",
+    "cardCount": 6,
+    "cards": [
+      { "front": "What is Express.js?", "back": "Express is a minimal, fast web framework for Node.js. It provides routing, middleware support and HTTP utilities to build APIs and web apps." },
+      { "front": "What is Middleware in Express?", "back": "Middleware is a function with access to req, res and next. It runs between receiving a request and sending a response. Used for logging, auth, parsing etc." },
+      { "front": "What does app.use() do?", "back": "app.use() mounts middleware or a router at a specified path. It runs for all HTTP methods matching that path." },
+      { "front": "What is req.body?", "back": "req.body contains the parsed body of an incoming POST/PUT request. Requires express.json() or express.urlencoded() middleware to be set up first." },
+      { "front": "What is the difference between req.params and req.query?", "back": "req.params holds route parameters from the URL path (e.g. /users/:id). req.query holds query string parameters (e.g. /users?page=2)." },
+      { "front": "What does res.status(404).json() do?", "back": "Sets the HTTP response status code to 404 (Not Found) and sends a JSON response body. Chaining .json() ends the response." }
+    ]
+  },
+  {
+    "id": 3,
+    "category": "react",
+    "icon": "⚛️",
+    "title": "React Core Concepts",
+    "cardCount": 6,
+    "cards": [
+      { "front": "What is a React Component?", "back": "A component is a reusable, self-contained piece of UI. In modern React, components are JavaScript functions that return JSX." },
+      { "front": "What is the Virtual DOM?", "back": "React keeps a lightweight copy of the real DOM in memory. When state changes, React diffs the virtual DOM and updates only the changed parts in the real DOM." },
+      { "front": "What is the difference between props and state?", "back": "Props are read-only data passed from parent to child. State is mutable data owned by the component itself. Both trigger re-renders when they change." },
+      { "front": "When does useEffect run?", "back": "By default after every render. With [] it runs once on mount. With [dep] it runs when dep changes. Return a cleanup function to run on unmount." },
+      { "front": "What is React.memo?", "back": "A higher-order component that prevents re-renders if props haven't changed. Useful for optimizing expensive components that receive the same props frequently." },
+      { "front": "What is the key prop for?", "back": "key helps React identify which list items changed, were added, or removed. It must be unique among siblings. Using index as key can cause bugs." }
+    ]
+  },
+  {
+    "id": 4,
+    "category": "node",
+    "icon": "🟢",
+    "title": "Node.js Fundamentals",
+    "cardCount": 6,
+    "cards": [
+      { "front": "What is the Event Loop?", "back": "The event loop is what allows Node.js to perform non-blocking I/O. It continuously checks the call stack and callback queue, executing callbacks when the stack is empty." },
+      { "front": "What is a Promise?", "back": "A Promise represents a value that may be available now, later, or never. It has three states: pending, fulfilled, and rejected. Use .then() and .catch() to handle results." },
+      { "front": "What does require() do?", "back": "require() loads a CommonJS module, a built-in Node module, or a JSON file. It caches the module after the first load for performance." },
+      { "front": "What is process.env?", "back": "An object containing the user environment variables. Used to store sensitive config like API keys and database URLs outside of code." },
+      { "front": "What is bcrypt used for?", "back": "bcrypt is a library for hashing passwords. It adds a salt and applies a cost factor making brute-force attacks impractical. Never store plain text passwords." },
+      { "front": "What is JWT?", "back": "JSON Web Token — a compact, URL-safe token used for authentication. Contains a header, payload and signature. The server verifies the signature to trust the payload." }
+    ]
+  }
+]

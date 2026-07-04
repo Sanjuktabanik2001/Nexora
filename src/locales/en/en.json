@@ -1,0 +1,49 @@
+{
+  "app": {
+    "name": "Nexora",
+    "tagline": "Master MERN Stack, One Step at a Time"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "email": "Email Address",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "fullName": "Full Name",
+    "forgotPassword": "Forgot Password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "loginSuccess": "Welcome back!",
+    "loggingIn": "Signing in..."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "topics": "Topics",
+    "quizzes": "Quizzes",
+    "flashcards": "Flashcards",
+    "documents": "Documents",
+    "profile": "Profile",
+    "logout": "Logout"
+  },
+  "dashboard": {
+    "welcome": "Welcome back",
+    "progress": "Your Progress",
+    "continuelearning": "Continue Learning",
+    "streak": "Day Streak",
+    "completed": "Completed",
+    "score": "Avg Score",
+    "hoursLearned": "Hours Learned"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "save": "Save",
+    "cancel": "Cancel",
+    "next": "Next",
+    "back": "Back",
+    "start": "Start"
+  }
+}

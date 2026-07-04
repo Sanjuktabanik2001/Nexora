@@ -1,0 +1,77 @@
+[
+  {
+    "id": 1,
+    "icon": "🍃",
+    "title": "MongoDB Basics",
+    "category": "mongodb",
+    "desc": "Test your knowledge of MongoDB documents, collections and queries.",
+    "duration": "5 min",
+    "questions": [
+      { "q": "What does MongoDB store data as?", "options": ["Tables and rows", "JSON-like documents", "XML files", "Key-value pairs only"], "correct": 1 },
+      { "q": "Which command inserts a document into a MongoDB collection?", "options": ["db.collection.add()", "db.collection.insert()", "db.collection.insertOne()", "db.collection.push()"], "correct": 2 },
+      { "q": "What is the default port MongoDB runs on?", "options": ["3000", "5432", "27017", "8080"], "correct": 2 },
+      { "q": "Which operator finds documents where a field is greater than a value?", "options": ["$gt", "$more", "$greater", "$above"], "correct": 0 },
+      { "q": "What does the _id field in MongoDB represent?", "options": ["The table name", "A unique identifier for each document", "The database name", "The collection index"], "correct": 1 }
+    ]
+  },
+  {
+    "id": 2,
+    "icon": "⚡",
+    "title": "Express.js Routes",
+    "category": "express",
+    "desc": "Test your understanding of routing, middleware and HTTP methods.",
+    "duration": "5 min",
+    "questions": [
+      { "q": "Which method defines a GET route in Express?", "options": ["app.get()", "app.fetch()", "app.request()", "app.route()"], "correct": 0 },
+      { "q": "What does middleware do in Express?", "options": ["Stores data in the database", "Runs code between request and response", "Defines the port number", "Creates the server"], "correct": 1 },
+      { "q": "How do you access a route parameter like /users/:id?", "options": ["req.query.id", "req.body.id", "req.params.id", "req.header.id"], "correct": 2 },
+      { "q": "Which status code means resource not found?", "options": ["200", "201", "400", "404"], "correct": 3 },
+      { "q": "What does next() do in Express middleware?", "options": ["Ends the response", "Passes control to the next middleware", "Restarts the server", "Redirects the request"], "correct": 1 }
+    ]
+  },
+  {
+    "id": 3,
+    "icon": "⚛️",
+    "title": "React Fundamentals",
+    "category": "react",
+    "desc": "Challenge yourself on components, hooks and state management.",
+    "duration": "5 min",
+    "questions": [
+      { "q": "What hook do you use to add state to a functional component?", "options": ["useEffect", "useContext", "useState", "useRef"], "correct": 2 },
+      { "q": "What does useEffect run after?", "options": ["Before the component mounts", "After every render by default", "Only once ever", "Before state updates"], "correct": 1 },
+      { "q": "What is JSX?", "options": ["A database query language", "A syntax extension that looks like HTML in JavaScript", "A CSS framework", "A testing library"], "correct": 1 },
+      { "q": "How do you pass data from a parent to a child component?", "options": ["Via state", "Via props", "Via context only", "Via localStorage"], "correct": 1 },
+      { "q": "What does the key prop do in a list?", "options": ["Styles the element", "Helps React identify which items changed", "Sets focus", "Prevents re-renders"], "correct": 1 }
+    ]
+  },
+  {
+    "id": 4,
+    "icon": "🟢",
+    "title": "Node.js Core",
+    "category": "node",
+    "desc": "Test your knowledge of the Node.js runtime and async patterns.",
+    "duration": "5 min",
+    "questions": [
+      { "q": "What is Node.js?", "options": ["A browser", "A JavaScript runtime built on Chrome's V8 engine", "A database", "A CSS framework"], "correct": 1 },
+      { "q": "Which module creates an HTTP server in Node.js?", "options": ["fs", "path", "http", "os"], "correct": 2 },
+      { "q": "What does async/await do?", "options": ["Makes code run faster", "Writes synchronous-looking code for async operations", "Blocks the event loop", "Creates new threads"], "correct": 1 },
+      { "q": "What is npm?", "options": ["Node Package Manager", "New Programming Method", "Node Process Monitor", "Network Protocol Module"], "correct": 0 },
+      { "q": "Which file lists all project dependencies in a Node project?", "options": ["index.js", "server.js", "package.json", "config.js"], "correct": 2 }
+    ]
+  },
+  {
+    "id": 5,
+    "icon": "🔗",
+    "title": "Full MERN Integration",
+    "category": "mern",
+    "desc": "Test how well you understand how MongoDB, Express, React and Node work together.",
+    "duration": "5 min",
+    "questions": [
+      { "q": "In MERN, which layer handles the database?", "options": ["React", "Express", "MongoDB", "Node.js"], "correct": 2 },
+      { "q": "Which layer serves the REST API in MERN?", "options": ["MongoDB", "React", "Express + Node.js", "Vite"], "correct": 2 },
+      { "q": "How does React typically fetch data from the backend?", "options": ["Direct database queries", "fetch() or axios inside useEffect", "Through MongoDB directly", "Through the HTML form"], "correct": 1 },
+      { "q": "What format is data usually sent between Express and React?", "options": ["XML", "CSV", "JSON", "Plain text"], "correct": 2 },
+      { "q": "What does CORS stand for and why is it needed?", "options": ["Cross-Origin Resource Sharing — allows frontend and backend on different ports to communicate", "Client Object Routing System — routes React pages", "Code Output Runtime Service — runs Node.js", "Cross-Origin React Setup — configures Vite"], "correct": 0 }
+    ]
+  }
+]

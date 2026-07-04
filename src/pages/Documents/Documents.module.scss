@@ -1,0 +1,285 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ── Page ───────────────────────────────────────────────────────
+.documentsPage {
+  @include flex-col;
+  gap: $spacing-xl;
+}
+
+// ── Header ────────────────────────────────────────────────────
+.header {
+  @include flex-between;
+  flex-wrap: wrap;
+  gap: $spacing-md;
+}
+
+.headerLeft   { @include flex-col; gap: $spacing-xs; }
+.pageTitle    { font-size: $font-size-2xl; font-weight: $font-weight-bold; color: $text-primary; }
+.pageSubtitle { font-size: $font-size-sm; color: $text-muted; }
+
+// ── Search ─────────────────────────────────────────────────────
+.searchWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: $spacing-md;
+  color: $text-muted;
+  pointer-events: none;
+}
+
+.searchInput {
+  @include input-style;
+  padding-left: 2.75rem;
+  width: 280px;
+  height: 42px;
+
+  @include mobile { width: 100%; }
+}
+
+// ── Filter tabs ────────────────────────────────────────────────
+.filters {
+  display: flex;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.filterBtn {
+  background: $bg-card;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  padding: $spacing-xs $spacing-lg;
+  border-radius: 20px;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover { border-color: $primary; color: $primary-light; }
+}
+
+.filterActive {
+  background: $primary;
+  border-color: $primary;
+  color: #fff;
+  box-shadow: $shadow-glow;
+}
+
+// ── Document cards grid ────────────────────────────────────────
+.docsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: $spacing-lg;
+}
+
+.docCard {
+  @include card;
+  @include flex-col;
+  gap: $spacing-sm;
+  padding: $spacing-lg;
+  cursor: pointer;
+  transition: transform $transition-base, box-shadow $transition-base;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-lg;
+    border-color: rgba(108, 99, 255, 0.3);
+  }
+}
+
+.docCardTop {
+  @include flex-between;
+  align-items: flex-start;
+}
+
+.docIcon { font-size: 2rem; line-height: 1; }
+
+.docBadges {
+  display: flex;
+  gap: $spacing-xs;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+// Category badges
+.badge      { font-size: $font-size-xs; font-weight: $font-weight-semi; padding: 3px $spacing-sm; border-radius: 20px; text-transform: capitalize; }
+.mongodb    { background: rgba(40, 199, 111, 0.15); color: #28c76f; }
+.express    { background: rgba(0, 207, 232, 0.15);  color: #00cfe8; }
+.react      { background: rgba(108, 99, 255, 0.15); color: $primary-light; }
+.node       { background: rgba(255, 159, 67, 0.15); color: $warning; }
+.mern       { background: rgba(0, 212, 170, 0.15);  color: $secondary; }
+
+// Type badge (Cheatsheet / Guide / Reference)
+.typeBadge {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  padding: 3px $spacing-sm;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  color: $text-muted;
+  border: 1px solid $border-color;
+}
+
+.docTitle { font-size: $font-size-base; font-weight: $font-weight-semi; color: $text-primary; line-height: 1.3; }
+.docDesc  { font-size: $font-size-sm; color: $text-muted; line-height: 1.6; flex: 1; }
+
+.docFooter {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  margin-top: $spacing-xs;
+  padding-top: $spacing-sm;
+  border-top: 1px solid $border-color;
+}
+
+.docMeta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: $font-size-xs;
+  color: $text-muted;
+}
+
+.readLink {
+  margin-left: auto;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  color: $primary-light;
+  transition: color $transition-fast;
+
+  .docCard:hover & { color: $primary; }
+}
+
+// ── Reading view ───────────────────────────────────────────────
+.readView {
+  @include flex-col;
+  gap: $spacing-lg;
+  max-width: 780px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.readHeader { display: flex; align-items: center; }
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  background: none;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  padding: $spacing-xs $spacing-md;
+  border-radius: $border-radius-sm;
+  cursor: pointer;
+  font-size: $font-size-sm;
+  transition: all $transition-fast;
+
+  &:hover { border-color: $primary; color: $primary-light; }
+}
+
+.readCard {
+  @include card;
+  padding: $spacing-2xl;
+  @include flex-col;
+  gap: $spacing-2xl;
+
+  @include mobile { padding: $spacing-lg; }
+}
+
+// Title block inside reading view
+.readTitleBlock {
+  @include flex-col;
+  gap: $spacing-md;
+  padding-bottom: $spacing-xl;
+  border-bottom: 1px solid $border-color;
+}
+
+.readIconRow {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-md;
+}
+
+.readIcon { font-size: 2.5rem; line-height: 1; flex-shrink: 0; }
+
+.readBadges { display: flex; gap: $spacing-xs; margin-bottom: $spacing-xs; }
+
+.readMeta {
+  display: flex;
+  gap: $spacing-md;
+  font-size: $font-size-xs;
+  color: $text-muted;
+
+  span { display: flex; align-items: center; gap: 4px; }
+}
+
+.readTitle {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  line-height: 1.2;
+}
+
+.readDesc {
+  font-size: $font-size-base;
+  color: $text-secondary;
+  line-height: 1.6;
+}
+
+// ── Content sections ───────────────────────────────────────────
+.sections {
+  @include flex-col;
+  gap: $spacing-xl;
+}
+
+.section {
+  @include flex-col;
+  gap: $spacing-md;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semi;
+  color: $text-primary;
+}
+
+// Numbered circle before each section heading
+.sectionNum {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, $primary, $primary-dark);
+  @include flex-center;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+// Code/pre block — the key styling for readable code content
+.sectionContent {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid $border-color;
+  border-left: 3px solid $primary;   // accent left border — common in docs
+  border-radius: $border-radius-sm;
+  padding: $spacing-lg;
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: $font-size-sm;
+  color: #c9d1d9;                     // GitHub-style code color
+  line-height: 1.8;
+  white-space: pre-wrap;              // wraps long lines instead of horizontal scroll
+  word-break: break-word;
+  @include custom-scrollbar;
+}
+
+.readFooter {
+  padding-top: $spacing-lg;
+  border-top: 1px solid $border-color;
+}

@@ -1,0 +1,330 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ── Layout shell ───────────────────────────────────────────────
+.layout {
+  display: flex;
+  min-height: 100vh;
+  background: $bg-dark;
+}
+
+// Main area sits to the right of the sidebar
+.main {
+  margin-left: $sidebar-width;
+  flex: 1;
+  transition: margin-left $transition-base;
+
+  &.collapsed {
+    margin-left: $sidebar-collapsed;
+  }
+
+  @include tablet {
+    margin-left: 0; // full width on mobile (sidebar overlays)
+  }
+}
+
+// Content area below the topbar
+.content {
+  padding: calc(#{$topbar-height} + #{$spacing-xl}) $spacing-xl $spacing-xl;
+
+  @include mobile {
+    padding: calc(#{$topbar-height} + #{$spacing-md}) $spacing-md $spacing-md;
+  }
+}
+
+// ── Dashboard Home ─────────────────────────────────────────────
+
+// Welcome banner
+.welcomeBanner {
+  @include card;
+  padding: $spacing-xl $spacing-2xl;
+  margin-bottom: $spacing-xl;
+  background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(0, 212, 170, 0.1));
+  border-color: rgba(108, 99, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-lg;
+
+  @include mobile {
+    flex-direction: column;
+    padding: $spacing-lg;
+    text-align: center;
+  }
+}
+
+.welcomeText {
+  h2 {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    margin-bottom: $spacing-xs;
+  }
+  p {
+    color: $text-secondary;
+    font-size: $font-size-base;
+  }
+}
+
+.welcomeEmoji {
+  font-size: 4rem;
+  line-height: 1;
+
+  @include mobile {
+    font-size: 3rem;
+  }
+}
+
+// ── Stats row ──────────────────────────────────────────────────
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $spacing-lg;
+  margin-bottom: $spacing-xl;
+
+  @include tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.statCard {
+  @include card;
+  padding: $spacing-lg;
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  transition: transform $transition-fast, box-shadow $transition-fast;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: $shadow-lg;
+  }
+}
+
+.statIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: $border-radius-sm;
+  @include flex-center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.statInfo {
+  flex: 1;
+}
+
+.statValue {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.statLabel {
+  font-size: $font-size-xs;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+// ── Two-column section ─────────────────────────────────────────
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-xl;
+  margin-bottom: $spacing-xl;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── Section card ───────────────────────────────────────────────
+.sectionCard {
+  @include card;
+  padding: $spacing-lg;
+}
+
+.sectionHeader {
+  @include flex-between;
+  margin-bottom: $spacing-lg;
+}
+
+.sectionTitle {
+  font-size: $font-size-base;
+  font-weight: $font-weight-semi;
+  color: $text-primary;
+}
+
+.sectionLink {
+  font-size: $font-size-sm;
+  color: $primary-light;
+  cursor: pointer;
+  transition: color $transition-fast;
+
+  &:hover { color: $primary; }
+}
+
+// ── Progress list ──────────────────────────────────────────────
+.progressList {
+  @include flex-col;
+  gap: $spacing-md;
+}
+
+.progressItem {
+  @include flex-col;
+  gap: $spacing-xs;
+}
+
+.progressMeta {
+  @include flex-between;
+}
+
+.progressLabel {
+  font-size: $font-size-sm;
+  color: $text-secondary;
+}
+
+.progressPct {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semi;
+  color: $text-primary;
+}
+
+.progressTrack {
+  height: 6px;
+  background: $border-color;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width $transition-slow;
+}
+
+// ── Quick start cards ──────────────────────────────────────────
+.quickGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $spacing-lg;
+  margin-bottom: $spacing-xl;
+
+  @include tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.quickCard {
+  @include card;
+  padding: $spacing-lg;
+  cursor: pointer;
+  transition: all $transition-base;
+  text-decoration: none;
+  display: block;
+  border: 1px solid $border-color;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-lg;
+    border-color: $primary;
+  }
+}
+
+.quickIcon {
+  font-size: 2rem;
+  margin-bottom: $spacing-sm;
+  display: block;
+}
+
+.quickTitle {
+  font-size: $font-size-base;
+  font-weight: $font-weight-semi;
+  color: $text-primary;
+  margin-bottom: $spacing-xs;
+}
+
+.quickDesc {
+  font-size: $font-size-sm;
+  color: $text-muted;
+  line-height: 1.5;
+}
+
+.quickFooter {
+  margin-top: $spacing-md;
+  font-size: $font-size-xs;
+  color: $primary-light;
+  font-weight: $font-weight-medium;
+}
+
+// ── Recent activity ────────────────────────────────────────────
+.activityList {
+  @include flex-col;
+  gap: $spacing-sm;
+}
+
+.activityItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-sm;
+  border-radius: $border-radius-sm;
+  transition: background $transition-fast;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+}
+
+.activityDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.activityText {
+  flex: 1;
+  font-size: $font-size-sm;
+  color: $text-secondary;
+}
+
+.activityTime {
+  font-size: $font-size-xs;
+  color: $text-muted;
+}
+
+// ── Coming soon stub ───────────────────────────────────────────
+.comingSoon {
+  @include flex-center;
+  @include flex-col;
+  min-height: 60vh;
+  gap: $spacing-md;
+  text-align: center;
+}
+
+.comingSoonIcon {
+  font-size: 4rem;
+}
+
+.comingSoonTitle {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+}
+
+.comingSoonSub {
+  color: $text-muted;
+  font-size: $font-size-base;
+}

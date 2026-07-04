@@ -1,0 +1,202 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ── Page wrapper ───────────────────────────────────────────────
+.topicsPage {
+  @include flex-col;
+  gap: $spacing-xl;
+}
+
+// ── Header ────────────────────────────────────────────────────
+.header {
+  @include flex-between;
+  flex-wrap: wrap;
+  gap: $spacing-md;
+}
+
+.headerLeft {
+  @include flex-col;
+  gap: $spacing-xs;
+}
+
+.pageTitle {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+}
+
+.pageSubtitle {
+  font-size: $font-size-sm;
+  color: $text-muted;
+}
+
+// ── Search ─────────────────────────────────────────────────────
+.searchWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: $spacing-md;
+  color: $text-muted;
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+.searchInput {
+  @include input-style;
+  padding-left: 2.75rem;
+  width: 280px;
+  height: 42px;
+
+  @include mobile {
+    width: 100%;
+  }
+}
+
+// ── Filter tabs ────────────────────────────────────────────────
+// A horizontal row of pill buttons
+.filters {
+  display: flex;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.filterBtn {
+  background: $bg-card;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  padding: $spacing-xs $spacing-lg;
+  border-radius: 20px;         // pill shape
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    border-color: $primary;
+    color: $primary-light;
+  }
+}
+
+// Active tab — filled purple
+.filterActive {
+  background: $primary;
+  border-color: $primary;
+  color: #fff;
+  box-shadow: $shadow-glow;
+}
+
+// ── Cards grid ─────────────────────────────────────────────────
+// auto-fill means: fit as many 280px columns as possible
+.topicsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: $spacing-lg;
+}
+
+// ── Individual card ────────────────────────────────────────────
+.topicCard {
+  @include card;
+  @include flex-col;
+  gap: $spacing-sm;
+  padding: $spacing-lg;
+  transition: transform $transition-base, box-shadow $transition-base;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-lg;
+  }
+}
+
+// Top row: icon + badge
+.cardTop {
+  @include flex-between;
+  align-items: flex-start;
+}
+
+.topicIcon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+// ── Category badge ─────────────────────────────────────────────
+// Base badge style — each category overrides the color
+.badge {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  padding: 3px $spacing-sm;
+  border-radius: 20px;
+  text-transform: capitalize;
+  letter-spacing: 0.03em;
+}
+
+// Each category gets its own color
+// styles[topic.category] in JSX resolves to one of these
+.mongodb  { background: rgba(40, 199, 111, 0.15); color: #28c76f; }
+.express  { background: rgba(0, 207, 232, 0.15);  color: #00cfe8; }
+.react    { background: rgba(108, 99, 255, 0.15); color: $primary-light; }
+.node     { background: rgba(255, 159, 67, 0.15); color: $warning; }
+
+// ── Card text ──────────────────────────────────────────────────
+.topicTitle {
+  font-size: $font-size-base;
+  font-weight: $font-weight-semi;
+  color: $text-primary;
+  line-height: 1.3;
+}
+
+.topicDesc {
+  font-size: $font-size-sm;
+  color: $text-muted;
+  line-height: 1.6;
+  flex: 1;   // pushes meta + button to the bottom of the card
+}
+
+// Duration + lessons row
+.topicMeta {
+  display: flex;
+  gap: $spacing-md;
+  font-size: $font-size-xs;
+  color: $text-muted;
+}
+
+// ── Progress bar ───────────────────────────────────────────────
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.progressTrack {
+  flex: 1;
+  height: 6px;
+  background: $border-color;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, $primary, $secondary);
+  transition: width $transition-slow;
+}
+
+.progressPct {
+  font-size: $font-size-xs;
+  color: $text-muted;
+  min-width: 32px;
+  text-align: right;
+}
+
+// ── Start/Continue/Review button ───────────────────────────────
+.startBtn {
+  @include btn-primary;
+  width: 100%;
+  height: 40px;
+  font-size: $font-size-sm;
+  margin-top: $spacing-xs;
+}

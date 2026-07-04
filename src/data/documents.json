@@ -1,0 +1,137 @@
+[
+  {
+    "id": 1,
+    "category": "mongodb",
+    "icon": "🍃",
+    "title": "MongoDB Cheatsheet",
+    "desc": "Quick reference for MongoDB queries, operators and aggregation pipeline.",
+    "readTime": "5 min read",
+    "type": "Cheatsheet",
+    "sections": [
+      {
+        "heading": "Basic CRUD",
+        "content": "insertOne({ name: 'Alice' })\ninsertMany([{...}, {...}])\nfind({ age: { $gt: 18 } })\nfindOne({ _id: id })\nupdateOne({ _id: id }, { $set: { name: 'Bob' } })\ndeleteOne({ _id: id })"
+      },
+      {
+        "heading": "Query Operators",
+        "content": "$eq — equal\n$ne — not equal\n$gt / $gte — greater than / or equal\n$lt / $lte — less than / or equal\n$in — value in array\n$nin — value not in array\n$and / $or — logical operators\n$exists — field exists check"
+      },
+      {
+        "heading": "Aggregation Pipeline",
+        "content": "$match  — filter documents (like WHERE)\n$group  — group and aggregate (like GROUP BY)\n$sort   — sort results\n$project — select specific fields\n$limit  — limit number of results\n$lookup — join with another collection"
+      },
+      {
+        "heading": "Indexes",
+        "content": "db.collection.createIndex({ field: 1 })   // ascending\ndb.collection.createIndex({ field: -1 })  // descending\ndb.collection.createIndex({ field: 1 }, { unique: true })\ndb.collection.getIndexes()\ndb.collection.dropIndex('index_name')"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "category": "express",
+    "icon": "⚡",
+    "title": "Express.js API Guide",
+    "desc": "Complete guide to building REST APIs with Express including middleware, routing and error handling.",
+    "readTime": "8 min read",
+    "type": "Guide",
+    "sections": [
+      {
+        "heading": "Setup",
+        "content": "npm install express\n\nconst express = require('express')\nconst app = express()\n\napp.use(express.json())\napp.use(express.urlencoded({ extended: true }))\n\napp.listen(5000, () => console.log('Server running on port 5000'))"
+      },
+      {
+        "heading": "Routing",
+        "content": "app.get('/users', (req, res) => res.json(users))\napp.post('/users', (req, res) => { ... })\napp.put('/users/:id', (req, res) => { ... })\napp.delete('/users/:id', (req, res) => { ... })\n\n// Router module\nconst router = express.Router()\nrouter.get('/', handler)\napp.use('/api/users', router)"
+      },
+      {
+        "heading": "Middleware",
+        "content": "// Custom middleware\napp.use((req, res, next) => {\n  console.log(req.method, req.url)\n  next() // must call next() or request hangs\n})\n\n// Third-party middleware\napp.use(cors())\napp.use(helmet())\napp.use(morgan('dev'))"
+      },
+      {
+        "heading": "Error Handling",
+        "content": "// Error middleware — 4 parameters, must be last\napp.use((err, req, res, next) => {\n  console.error(err.stack)\n  res.status(err.status || 500).json({\n    message: err.message || 'Internal Server Error'\n  })\n})\n\n// Async error wrapper\nconst asyncHandler = (fn) => (req, res, next) =>\n  Promise.resolve(fn(req, res, next)).catch(next)"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "category": "react",
+    "icon": "⚛️",
+    "title": "React Hooks Reference",
+    "desc": "All essential React hooks explained with examples — useState, useEffect, useContext, useRef and more.",
+    "readTime": "7 min read",
+    "type": "Reference",
+    "sections": [
+      {
+        "heading": "useState",
+        "content": "const [count, setCount] = useState(0)\n\n// Update with value\nsetCount(5)\n\n// Update based on previous value — always use this form\nsetCount((prev) => prev + 1)\n\n// Object state — spread to keep other fields\nsetForm((prev) => ({ ...prev, email: 'new@email.com' }))"
+      },
+      {
+        "heading": "useEffect",
+        "content": "// Runs after every render\nuseEffect(() => { doSomething() })\n\n// Runs once on mount only\nuseEffect(() => { fetchData() }, [])\n\n// Runs when dep changes\nuseEffect(() => { refetch() }, [userId])\n\n// Cleanup on unmount\nuseEffect(() => {\n  const sub = subscribe()\n  return () => sub.unsubscribe()\n}, [])"
+      },
+      {
+        "heading": "useContext",
+        "content": "// 1. Create context\nconst ThemeContext = createContext()\n\n// 2. Provide it\n<ThemeContext.Provider value={{ theme, setTheme }}>\n  <App />\n</ThemeContext.Provider>\n\n// 3. Consume anywhere in the tree\nconst { theme } = useContext(ThemeContext)"
+      },
+      {
+        "heading": "useRef",
+        "content": "// DOM reference\nconst inputRef = useRef(null)\n<input ref={inputRef} />\ninputRef.current.focus()\n\n// Mutable value that doesn't cause re-render\nconst timerRef = useRef(null)\ntimerRef.current = setTimeout(fn, 1000)\nclearTimeout(timerRef.current)"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "category": "node",
+    "icon": "🟢",
+    "title": "Node.js Backend Patterns",
+    "desc": "Common patterns for building secure Node.js backends — authentication, file structure and environment config.",
+    "readTime": "6 min read",
+    "type": "Guide",
+    "sections": [
+      {
+        "heading": "Project Structure",
+        "content": "server/\n├── config/       ← db connection, env vars\n├── controllers/  ← request handlers\n├── middleware/   ← auth, error handlers\n├── models/       ← Mongoose schemas\n├── routes/       ← Express routers\n└── server.js     ← app entry point"
+      },
+      {
+        "heading": "Environment Variables",
+        "content": "// .env file (never commit this)\nPORT=5000\nMONGO_URI=mongodb://localhost:27017/myapp\nJWT_SECRET=your_super_secret_key\n\n// Load with dotenv\nrequire('dotenv').config()\n\n// Access anywhere\nprocess.env.MONGO_URI\nprocess.env.JWT_SECRET"
+      },
+      {
+        "heading": "JWT Authentication",
+        "content": "const jwt = require('jsonwebtoken')\nconst bcrypt = require('bcryptjs')\n\n// Hash password before saving\nconst salt = await bcrypt.genSalt(10)\nuser.password = await bcrypt.hash(password, salt)\n\n// Generate token on login\nconst token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' })\n\n// Verify token in middleware\nconst decoded = jwt.verify(token, process.env.JWT_SECRET)"
+      },
+      {
+        "heading": "Mongoose Schema",
+        "content": "const mongoose = require('mongoose')\n\nconst userSchema = new mongoose.Schema({\n  name:     { type: String, required: true },\n  email:    { type: String, required: true, unique: true },\n  password: { type: String, required: true },\n}, { timestamps: true })\n\nmodule.exports = mongoose.model('User', userSchema)"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "category": "mern",
+    "icon": "🔗",
+    "title": "Full MERN Stack Cheatsheet",
+    "desc": "End-to-end reference covering how MongoDB, Express, React and Node.js connect together.",
+    "readTime": "10 min read",
+    "type": "Cheatsheet",
+    "sections": [
+      {
+        "heading": "How MERN Connects",
+        "content": "React (Frontend — port 3000/5173)\n  ↓  fetch/axios HTTP request\nExpress + Node (Backend — port 5000)\n  ↓  Mongoose query\nMongoDB (Database — port 27017)\n\nReact never talks to MongoDB directly.\nAll data goes through the Express API."
+      },
+      {
+        "heading": "Connecting React to Express",
+        "content": "// In React — fetch data from backend\nuseEffect(() => {\n  axios.get('http://localhost:5000/api/topics')\n    .then(res => setTopics(res.data))\n    .catch(err => console.error(err))\n}, [])\n\n// Vite proxy (vite.config.js) — avoids CORS in dev\nserver: {\n  proxy: {\n    '/api': 'http://localhost:5000'\n  }\n}"
+      },
+      {
+        "heading": "CORS Setup",
+        "content": "npm install cors\n\nconst cors = require('cors')\n\napp.use(cors({\n  origin: 'http://localhost:5173', // React dev URL\n  credentials: true\n}))\n\n// In production, set origin to your actual domain"
+      },
+      {
+        "heading": "Deployment Checklist",
+        "content": "✅ Set NODE_ENV=production\n✅ Move secrets to hosting env vars\n✅ Build React: npm run build\n✅ Serve React build from Express in production\n✅ Set MongoDB Atlas connection string\n✅ Configure CORS for production domain\n✅ Add rate limiting (express-rate-limit)\n✅ Enable HTTPS"
+      }
+    ]
+  }
+]

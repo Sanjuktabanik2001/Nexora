@@ -1,0 +1,255 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.registerPage {
+  @include flex-center;
+  min-height: 100vh;
+  background: $bg-dark;
+  background-image: radial-gradient(ellipse at 70% 50%, rgba(108, 99, 255, 0.12) 0%, transparent 60%),
+                    radial-gradient(ellipse at 20% 80%, rgba(0, 212, 170, 0.08) 0%, transparent 50%);
+  padding: $spacing-md;
+}
+
+.card {
+  @include card;
+  width: 100%;
+  max-width: 480px;
+  padding: $spacing-2xl $spacing-xl;
+  animation: slideUp 0.4s ease;
+
+  @include mobile {
+    padding: $spacing-xl $spacing-lg;
+  }
+}
+
+// ── Brand ──────────────────────────────────────────────────────
+.brand {
+  @include flex-col;
+  align-items: center;
+  gap: $spacing-xs;
+  margin-bottom: $spacing-lg;
+}
+
+.brandIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  @include gradient-bg;
+  @include flex-center;
+  font-size: 1.5rem;
+  box-shadow: $shadow-glow;
+}
+
+.brandName {
+  @include gradient-text;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  margin: 0;
+}
+
+// ── Heading ────────────────────────────────────────────────────
+.heading {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  text-align: center;
+  margin-bottom: $spacing-xs;
+}
+
+.subheading {
+  color: $text-secondary;
+  font-size: $font-size-sm;
+  text-align: center;
+  margin-bottom: $spacing-lg;
+}
+
+// ── Form ───────────────────────────────────────────────────────
+.form {
+  @include flex-col;
+  gap: $spacing-md;
+}
+
+.field {
+  @include flex-col;
+  gap: $spacing-xs;
+}
+
+.label {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+}
+
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inputIcon {
+  position: absolute;
+  left: $spacing-md;
+  color: $text-muted;
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+.input {
+  @include input-style;
+  padding-left: 2.75rem;
+  height: 48px;
+}
+
+// Valid/invalid border feedback
+.input.valid {
+  border-color: $success;
+}
+
+.input.invalid {
+  border-color: $danger;
+}
+
+.eyeBtn {
+  position: absolute;
+  right: $spacing-md;
+  background: none;
+  border: none;
+  color: $text-muted;
+  cursor: pointer;
+  padding: 0;
+  font-size: 1rem;
+  transition: color $transition-fast;
+
+  &:hover {
+    color: $text-primary;
+  }
+}
+
+// ── Password strength bar ──────────────────────────────────────
+.strengthBar {
+  margin-top: $spacing-xs;
+}
+
+.strengthTrack {
+  height: 4px;
+  border-radius: 2px;
+  background: $border-color;
+  overflow: hidden;
+}
+
+// The filled portion — width and color driven by inline style + modifier class
+.strengthFill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width $transition-base, background $transition-base;
+}
+
+.strengthLabel {
+  font-size: $font-size-xs;
+  margin-top: $spacing-xs;
+
+  &.weak   { color: $danger; }
+  &.fair   { color: $warning; }
+  &.good   { color: $info; }
+  &.strong { color: $success; }
+}
+
+// ── Field hint (e.g. passwords don't match) ────────────────────
+.hint {
+  font-size: $font-size-xs;
+  color: $danger;
+  margin-top: 2px;
+}
+
+.hintOk {
+  font-size: $font-size-xs;
+  color: $success;
+  margin-top: 2px;
+}
+
+// ── Error ──────────────────────────────────────────────────────
+.errorMsg {
+  background: rgba(234, 84, 85, 0.12);
+  border: 1px solid rgba(234, 84, 85, 0.3);
+  border-radius: $border-radius-sm;
+  color: $danger;
+  font-size: $font-size-sm;
+  padding: $spacing-sm $spacing-md;
+  text-align: center;
+}
+
+// ── Submit ─────────────────────────────────────────────────────
+.submitBtn {
+  @include btn-primary;
+  width: 100%;
+  height: 48px;
+  font-size: $font-size-base;
+  margin-top: $spacing-xs;
+  border-radius: $border-radius-sm;
+}
+
+// ── Terms text ─────────────────────────────────────────────────
+.terms {
+  font-size: $font-size-xs;
+  color: $text-muted;
+  text-align: center;
+  line-height: 1.6;
+
+  span {
+    color: $primary-light;
+    cursor: pointer;
+
+    &:hover {
+      color: $primary;
+    }
+  }
+}
+
+// ── Login link ─────────────────────────────────────────────────
+.loginRow {
+  text-align: center;
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  margin-top: $spacing-sm;
+}
+
+.loginLink {
+  color: $primary-light;
+  font-weight: $font-weight-semi;
+  cursor: pointer;
+  transition: color $transition-fast;
+
+  &:hover {
+    color: $primary;
+  }
+}
+
+// ── Language switcher ──────────────────────────────────────────
+.langSwitcher {
+  @include flex-center;
+  gap: $spacing-sm;
+  margin-top: $spacing-lg;
+
+  button {
+    background: none;
+    border: 1px solid $border-color;
+    color: $text-muted;
+    padding: $spacing-xs $spacing-md;
+    border-radius: 20px;
+    font-size: $font-size-xs;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    &:hover,
+    &.active {
+      border-color: $primary;
+      color: $primary-light;
+      background: rgba(108, 99, 255, 0.1);
+    }
+  }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

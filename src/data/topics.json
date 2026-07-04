@@ -1,0 +1,11 @@
+[
+  { "id": 1, "category": "mongodb", "icon": "🍃", "title": "Introduction to MongoDB",    "desc": "Learn what MongoDB is, how it stores data as documents, and why it suits modern apps.", "progress": 100, "duration": "30 min", "lessons": 5  },
+  { "id": 2, "category": "mongodb", "icon": "🍃", "title": "CRUD Operations",             "desc": "Create, Read, Update and Delete documents using MongoDB queries and operators.",         "progress": 80,  "duration": "45 min", "lessons": 7  },
+  { "id": 3, "category": "express", "icon": "⚡", "title": "Express.js Fundamentals",     "desc": "Set up an Express server, define routes, and handle HTTP requests and responses.",       "progress": 60,  "duration": "40 min", "lessons": 6  },
+  { "id": 4, "category": "express", "icon": "⚡", "title": "REST API Design",             "desc": "Build clean RESTful APIs with proper HTTP methods, status codes and error handling.",    "progress": 30,  "duration": "50 min", "lessons": 8  },
+  { "id": 5, "category": "react",   "icon": "⚛️", "title": "React Components & JSX",      "desc": "Understand components, props, JSX syntax and how React builds the UI tree.",             "progress": 90,  "duration": "35 min", "lessons": 6  },
+  { "id": 6, "category": "react",   "icon": "⚛️", "title": "Hooks: useState & useEffect", "desc": "Master the two most important React hooks for state and side effects.",                  "progress": 70,  "duration": "55 min", "lessons": 9  },
+  { "id": 7, "category": "react",   "icon": "⚛️", "title": "React Router",                "desc": "Add client-side routing to your React app with React Router v6.",                       "progress": 50,  "duration": "30 min", "lessons": 4  },
+  { "id": 8, "category": "node",    "icon": "🟢", "title": "Node.js & the Event Loop",    "desc": "Understand how Node.js handles async code, the event loop and non-blocking I/O.",       "progress": 20,  "duration": "45 min", "lessons": 7  },
+  { "id": 9, "category": "node",    "icon": "🟢", "title": "Authentication with JWT",     "desc": "Implement secure login using JSON Web Tokens, bcrypt and protected routes.",             "progress": 0,   "duration": "60 min", "lessons": 10 }
+]

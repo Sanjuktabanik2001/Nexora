@@ -1,0 +1,282 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ── Page ───────────────────────────────────────────────────────
+.quizzesPage {
+  @include flex-col;
+  gap: $spacing-xl;
+}
+
+.header { @include flex-between; flex-wrap: wrap; gap: $spacing-md; }
+
+.pageTitle    { font-size: $font-size-2xl; font-weight: $font-weight-bold; color: $text-primary; }
+.pageSubtitle { font-size: $font-size-sm; color: $text-muted; margin-top: $spacing-xs; }
+
+// ── Quiz list grid ─────────────────────────────────────────────
+.quizGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: $spacing-lg;
+}
+
+.quizCard {
+  @include card;
+  @include flex-col;
+  gap: $spacing-sm;
+  padding: $spacing-lg;
+  transition: transform $transition-base, box-shadow $transition-base;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-lg;
+  }
+}
+
+.quizCardTop { @include flex-between; align-items: flex-start; }
+.quizIcon    { font-size: 2rem; line-height: 1; }
+
+// Same category badges as Topics — reuse same color rules
+.badge { font-size: $font-size-xs; font-weight: $font-weight-semi; padding: 3px $spacing-sm; border-radius: 20px; text-transform: capitalize; }
+.mongodb  { background: rgba(40, 199, 111, 0.15); color: #28c76f; }
+.express  { background: rgba(0, 207, 232, 0.15);  color: #00cfe8; }
+.react    { background: rgba(108, 99, 255, 0.15); color: $primary-light; }
+.node     { background: rgba(255, 159, 67, 0.15); color: $warning; }
+.mern     { background: rgba(0, 212, 170, 0.15);  color: $secondary; }
+
+.quizTitle { font-size: $font-size-base; font-weight: $font-weight-semi; color: $text-primary; }
+.quizDesc  { font-size: $font-size-sm; color: $text-muted; line-height: 1.6; flex: 1; }
+.quizMeta  { display: flex; gap: $spacing-md; font-size: $font-size-xs; color: $text-muted; }
+
+.startBtn {
+  @include btn-primary;
+  width: 100%;
+  height: 42px;
+  font-size: $font-size-sm;
+  margin-top: $spacing-xs;
+}
+
+// ── Active quiz ────────────────────────────────────────────────
+.quizActive {
+  @include flex-col;
+  gap: $spacing-lg;
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.quizTopBar {
+  @include flex-between;
+}
+
+.backBtn {
+  background: none;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  padding: $spacing-xs $spacing-md;
+  border-radius: $border-radius-sm;
+  cursor: pointer;
+  font-size: $font-size-sm;
+  transition: all $transition-fast;
+
+  &:hover { border-color: $primary; color: $primary-light; }
+}
+
+.quizProgress {
+  font-size: $font-size-sm;
+  color: $text-muted;
+  font-weight: $font-weight-medium;
+}
+
+// Progress bar at top of active quiz
+.progressTrack {
+  height: 6px;
+  background: $border-color;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, $primary, $secondary);
+  border-radius: 3px;
+  transition: width $transition-slow;
+}
+
+// Question card
+.questionCard {
+  @include card;
+  padding: $spacing-xl;
+  @include flex-col;
+  gap: $spacing-lg;
+}
+
+.questionText {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semi;
+  color: $text-primary;
+  line-height: 1.4;
+}
+
+// ── Answer options ─────────────────────────────────────────────
+.options {
+  @include flex-col;
+  gap: $spacing-sm;
+}
+
+// Base option button
+.option {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-md;
+  border-radius: $border-radius-sm;
+  border: 1px solid $border-color;
+  background: $bg-card;
+  color: $text-secondary;
+  cursor: pointer;
+  font-size: $font-size-base;
+  text-align: left;
+  transition: all $transition-fast;
+  width: 100%;
+
+  &:hover {
+    border-color: $primary;
+    color: $text-primary;
+    background: rgba(108, 99, 255, 0.06);
+  }
+}
+
+// User has clicked this option (before submitting)
+.selected {
+  border-color: $primary;
+  background: rgba(108, 99, 255, 0.12);
+  color: $text-primary;
+}
+
+// Correct answer revealed after submit
+.correct {
+  border-color: $success;
+  background: rgba(40, 199, 111, 0.12);
+  color: $success;
+}
+
+// Wrong answer selected after submit
+.wrong {
+  border-color: $danger;
+  background: rgba(234, 84, 85, 0.12);
+  color: $danger;
+}
+
+// A, B, C, D letter badge on each option
+.optionLetter {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  @include flex-center;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  flex-shrink: 0;
+}
+
+// Feedback bar shown after submitting
+.feedbackCorrect {
+  background: rgba(40, 199, 111, 0.12);
+  border: 1px solid rgba(40, 199, 111, 0.3);
+  color: $success;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $border-radius-sm;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.feedbackWrong {
+  background: rgba(234, 84, 85, 0.12);
+  border: 1px solid rgba(234, 84, 85, 0.3);
+  color: $danger;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $border-radius-sm;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.actionRow { display: flex; justify-content: flex-end; }
+
+.submitBtn {
+  @include btn-primary;
+  padding: $spacing-sm $spacing-2xl;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.nextBtn {
+  @include btn-primary;
+  background: linear-gradient(135deg, $secondary-dark, $secondary);
+  padding: $spacing-sm $spacing-2xl;
+  box-shadow: 0 0 20px rgba(0, 212, 170, 0.3);
+}
+
+// ── Results screen ─────────────────────────────────────────────
+.results {
+  @include flex-center;
+  width: 100%;
+}
+
+.resultsCard {
+  @include card;
+  padding: $spacing-2xl;
+  max-width: 560px;
+  width: 100%;
+  @include flex-col;
+  align-items: center;
+  gap: $spacing-lg;
+  text-align: center;
+}
+
+.resultsEmoji  { font-size: 4rem; line-height: 1; }
+.resultsTitle  { font-size: $font-size-2xl; font-weight: $font-weight-bold; color: $text-primary; }
+
+// Big score circle
+.scoreCircle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 4px solid $primary;
+  @include flex-center;
+  gap: 2px;
+  box-shadow: $shadow-glow;
+}
+
+.scoreNum   { font-size: $font-size-3xl; font-weight: $font-weight-bold; color: $text-primary; line-height: 1; }
+.scoreTotal { font-size: $font-size-lg; color: $text-muted; align-self: flex-end; padding-bottom: 4px; }
+.scoreMsg   { color: $text-secondary; font-size: $font-size-base; }
+
+// Per-question review list
+.reviewList {
+  @include flex-col;
+  gap: $spacing-sm;
+  width: 100%;
+  text-align: left;
+}
+
+.reviewItem {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-sm;
+  padding: $spacing-sm;
+  border-radius: $border-radius-sm;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.reviewStatus { font-size: 1rem; flex-shrink: 0; }
+.reviewQ      { font-size: $font-size-sm; color: $text-secondary; }
+
+.retryBtn {
+  @include btn-primary;
+  padding: $spacing-sm $spacing-2xl;
+}

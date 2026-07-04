@@ -1,0 +1,293 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ── Page ───────────────────────────────────────────────────────
+.flashcardsPage {
+  @include flex-col;
+  gap: $spacing-xl;
+}
+
+.header { @include flex-between; flex-wrap: wrap; gap: $spacing-md; }
+.pageTitle    { font-size: $font-size-2xl; font-weight: $font-weight-bold; color: $text-primary; }
+.pageSubtitle { font-size: $font-size-sm; color: $text-muted; margin-top: $spacing-xs; }
+
+// ── Deck browse grid ───────────────────────────────────────────
+.decksGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: $spacing-lg;
+}
+
+.deckCard {
+  @include card;
+  @include flex-col;
+  gap: $spacing-sm;
+  padding: $spacing-lg;
+  cursor: pointer;
+  transition: transform $transition-base, box-shadow $transition-base;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-lg;
+  }
+}
+
+.deckTop  { @include flex-between; align-items: flex-start; }
+.deckIcon { font-size: 2rem; line-height: 1; }
+
+// Category badges — same colors used across Topics & Quizzes
+.badge    { font-size: $font-size-xs; font-weight: $font-weight-semi; padding: 3px $spacing-sm; border-radius: 20px; text-transform: capitalize; }
+.mongodb  { background: rgba(40, 199, 111, 0.15); color: #28c76f; }
+.express  { background: rgba(0, 207, 232, 0.15);  color: #00cfe8; }
+.react    { background: rgba(108, 99, 255, 0.15); color: $primary-light; }
+.node     { background: rgba(255, 159, 67, 0.15); color: $warning; }
+
+.deckTitle { font-size: $font-size-base; font-weight: $font-weight-semi; color: $text-primary; }
+.deckCount { font-size: $font-size-sm; color: $text-muted; }
+
+.studyBtn {
+  @include btn-primary;
+  width: 100%;
+  height: 42px;
+  font-size: $font-size-sm;
+  margin-top: $spacing-xs;
+}
+
+// ── Study view ─────────────────────────────────────────────────
+.studyView {
+  @include flex-col;
+  gap: $spacing-lg;
+  max-width: 640px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.studyTopBar {
+  @include flex-between;
+  align-items: center;
+}
+
+.backBtn {
+  background: none;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  padding: $spacing-xs $spacing-md;
+  border-radius: $border-radius-sm;
+  cursor: pointer;
+  font-size: $font-size-sm;
+  transition: all $transition-fast;
+
+  &:hover { border-color: $primary; color: $primary-light; }
+}
+
+.studyProgress {
+  font-size: $font-size-sm;
+  color: $text-muted;
+  font-weight: $font-weight-medium;
+}
+
+.studyScore {
+  display: flex;
+  gap: $spacing-md;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.knownCount { color: #28c76f; }
+.againCount { color: #ff9f43; }
+
+// Progress bar
+.progressTrack {
+  height: 6px;
+  background: $border-color;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, $primary, $secondary);
+  border-radius: 3px;
+  transition: width $transition-slow;
+}
+
+// ── 3D Flip Card ───────────────────────────────────────────────
+// This is the key part — 3 layers work together:
+//
+//  .cardWrapper   → sets the 3D perspective and dimensions
+//  .cardInner     → the element that actually rotates
+//  .cardFront/.cardBack → the two faces, one rotated 180deg by default
+
+.cardWrapper {
+  height: 280px;
+  cursor: pointer;
+  // perspective creates the 3D space — larger = more subtle effect
+  perspective: 1200px;
+
+  @include mobile {
+    height: 240px;
+  }
+
+  // When .flipped is added, rotate the inner element
+  &.flipped .cardInner {
+    transform: rotateY(180deg);
+  }
+}
+
+.cardInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s ease;
+  // Keeps children rendered in 3D space
+  transform-style: preserve-3d;
+}
+
+// Shared styles for both faces
+.cardFront,
+.cardBack {
+  position: absolute;
+  inset: 0;                      // fills the parent fully
+  @include card;
+  @include flex-col;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-md;
+  padding: $spacing-xl;
+  text-align: center;
+  // Hides the face when it's rotated away — prevents seeing through
+  backface-visibility: hidden;
+}
+
+.cardFront {
+  background: $bg-card;
+  border: 1px solid $border-color;
+}
+
+.cardBack {
+  background: linear-gradient(135deg, rgba(108, 99, 255, 0.15), rgba(0, 212, 170, 0.08));
+  border: 1px solid rgba(108, 99, 255, 0.3);
+  // Back face starts pre-rotated 180deg so it's hidden until card flips
+  transform: rotateY(180deg);
+}
+
+.cardLabel {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: $text-muted;
+}
+
+.cardText {
+  font-size: $font-size-lg;
+  color: $text-primary;
+  line-height: 1.6;
+  font-weight: $font-weight-medium;
+}
+
+.cardHint {
+  font-size: $font-size-xs;
+  color: $text-muted;
+  margin-top: auto;
+}
+
+// ── Action buttons (after flip) ────────────────────────────────
+.actionRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-md;
+}
+
+.againBtn {
+  @include btn-primary;
+  background: linear-gradient(135deg, #ff9f43, #e08a2e);
+  box-shadow: 0 0 20px rgba(255, 159, 67, 0.3);
+  height: 48px;
+  font-size: $font-size-base;
+}
+
+.knownBtn {
+  @include btn-primary;
+  background: linear-gradient(135deg, #28c76f, #1a9e54);
+  box-shadow: 0 0 20px rgba(40, 199, 111, 0.3);
+  height: 48px;
+  font-size: $font-size-base;
+}
+
+.flipHint {
+  text-align: center;
+  font-size: $font-size-sm;
+  color: $text-muted;
+}
+
+// ── Results ────────────────────────────────────────────────────
+.resultsView {
+  @include flex-center;
+  width: 100%;
+}
+
+.resultsCard {
+  @include card;
+  padding: $spacing-2xl;
+  max-width: 500px;
+  width: 100%;
+  @include flex-col;
+  align-items: center;
+  gap: $spacing-lg;
+  text-align: center;
+}
+
+.resultsEmoji    { font-size: 4rem; line-height: 1; }
+.resultsTitle    { font-size: $font-size-2xl; font-weight: $font-weight-bold; color: $text-primary; }
+.resultsSubtitle { font-size: $font-size-sm; color: $text-muted; margin-top: -$spacing-sm; }
+
+// Three score boxes side by side
+.scoreRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-lg;
+  width: 100%;
+  justify-content: center;
+}
+
+.scoreBox {
+  @include flex-col;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.scoreNum   { font-size: $font-size-2xl; font-weight: $font-weight-bold; line-height: 1; }
+.scoreLabel { font-size: $font-size-xs; color: $text-muted; text-transform: uppercase; letter-spacing: 0.05em; }
+
+.scoreDivider {
+  width: 1px;
+  height: 40px;
+  background: $border-color;
+}
+
+.resultsActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-md;
+  width: 100%;
+}
+
+.retryBtn {
+  @include btn-primary;
+  height: 44px;
+  font-size: $font-size-sm;
+}
+
+.backToBrowseBtn {
+  background: none;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  height: 44px;
+  border-radius: $border-radius-sm;
+  cursor: pointer;
+  font-size: $font-size-sm;
+  transition: all $transition-fast;
+
+  &:hover { border-color: $primary; color: $primary-light; }
+}
