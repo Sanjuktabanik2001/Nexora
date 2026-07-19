@@ -131,6 +131,7 @@
   border-radius: 20px;
   text-transform: capitalize;
   letter-spacing: 0.03em;
+  width: fit-content
 }
 
 // Each category gets its own color
@@ -199,4 +200,449 @@
   height: 40px;
   font-size: $font-size-sm;
   margin-top: $spacing-xs;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  DETAIL VIEW
+// ═══════════════════════════════════════════════════════════════
+
+.detailHeader {
+  display: flex;
+  align-items: center;
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs;
+  background: none;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  padding: $spacing-xs $spacing-md;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    border-color: $primary;
+    color: $primary-light;
+  }
+}
+
+.detailHero {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-xl;
+  background: $bg-card;
+  border: 1px solid $border-color;
+  border-radius: $radius-lg;
+  padding: $spacing-xl;
+
+  @include mobile {
+    flex-direction: column;
+    gap: $spacing-md;
+  }
+}
+
+.detailIcon {
+  font-size: 3.5rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.detailMeta {
+  @include flex-col;
+  gap: $spacing-sm;
+  width: 100%;
+}
+
+.detailTitle {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  line-height: 1.2;
+}
+
+.detailDesc {
+  font-size: $font-size-sm;
+  color: $text-muted;
+  line-height: 1.6;
+  max-width: 600px;
+}
+
+.detailStats {
+  display: flex;
+  gap: $spacing-lg;
+  font-size: $font-size-xs;
+  color: $text-muted;
+  flex-wrap: wrap;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+// ─── Detail view progress bar ──────────────────────────────────
+
+.detailProgressRow {
+  width: 100%;
+}
+
+.detailProgressTrack {
+  width: 100%;
+  height: 6px;
+  background: $border-color;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.detailProgressFill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, $primary, $secondary);
+  transition: width 0.5s ease;
+  min-width: 0;
+}
+
+// ─── Lesson list ───────────────────────────────────────────────
+
+.lessonList {
+  @include flex-col;
+  gap: $spacing-sm;
+}
+
+.lessonListTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semi;
+  color: $text-primary;
+  margin-bottom: $spacing-xs;
+}
+
+.lessonLoading {
+  color: $text-muted;
+  font-size: $font-size-sm;
+  padding: $spacing-xl;
+  text-align: center;
+}
+
+.lessonRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  background: $bg-card;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  padding: $spacing-md $spacing-lg;
+  cursor: pointer;
+  transition: all $transition-fast;
+  text-align: left;
+  width: 100%;
+  user-select: none;
+
+  &:hover {
+    border-color: $primary;
+    transform: translateX(4px);
+  }
+}
+
+.lessonCheckBtn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: transform $transition-fast, opacity $transition-fast;
+
+  &:hover {
+    transform: scale(1.2);
+    opacity: 0.85;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.lessonDone {
+  border-color: rgba(40, 199, 111, 0.4);
+  background: rgba(40, 199, 111, 0.04);
+}
+
+.lessonOrderNum {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: $bg-hover;
+  border: 1px solid $border-color;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  color: $text-secondary;
+  flex-shrink: 0;
+}
+
+.lessonRowInfo {
+  flex: 1;
+  @include flex-col;
+  gap: 2px;
+}
+
+.lessonRowTitle {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $text-primary;
+}
+
+.lessonKeyPoints {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  li {
+    font-size: 11px;
+    color: $text-muted;
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+
+    &::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: $primary-light;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+  }
+}
+
+.lessonRowMeta {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  font-size: $font-size-xs;
+  color: $text-muted;
+}
+
+.lessonTypeBadge {
+  background: rgba(108, 99, 255, 0.1);
+  color: $primary-light;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.lessonDoneIcon   { color: #28c76f; flex-shrink: 0; }
+.lessonPendingIcon { color: $border-color; flex-shrink: 0; }
+
+// ═══════════════════════════════════════════════════════════════
+//  LESSON READER VIEW
+// ═══════════════════════════════════════════════════════════════
+
+.lessonReaderNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lessonNavCounter {
+  font-size: $font-size-sm;
+  color: $text-muted;
+}
+
+.lessonProgressTrack {
+  height: 3px;
+  background: $border-color;
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 0 0 $spacing-lg 0;
+}
+
+.lessonProgressFill {
+  height: 100%;
+  background: linear-gradient(90deg, $primary, $secondary);
+  border-radius: 2px;
+  transition: width $transition-slow;
+}
+
+.lessonReader {
+  @include flex-col;
+  gap: $spacing-xl;
+  background: $bg-card;
+  border: 1px solid $border-color;
+  border-radius: $radius-lg;
+  padding: $spacing-2xl;
+
+  @include mobile {
+    padding: $spacing-lg;
+  }
+}
+
+.lessonReaderHeader {
+  @include flex-col;
+  gap: $spacing-sm;
+  padding-bottom: $spacing-lg;
+  border-bottom: 1px solid $border-color;
+}
+
+.lessonReaderMeta {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.lessonDurationBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: $font-size-xs;
+  color: $text-muted;
+}
+
+.lessonReaderTitle {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  line-height: 1.3;
+}
+
+// ─── Markdown content ──────────────────────────────────────────
+
+.lessonContent {
+  color: $text-secondary;
+  line-height: 1.8;
+  font-size: $font-size-sm;
+
+  h2 {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semi;
+    color: $text-primary;
+    margin: $spacing-xl 0 $spacing-md;
+    padding-bottom: $spacing-xs;
+    border-bottom: 1px solid $border-color;
+    &:first-child { margin-top: 0; }
+  }
+
+  h3 {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semi;
+    color: $text-primary;
+    margin: $spacing-lg 0 $spacing-sm;
+  }
+
+  p    { margin-bottom: $spacing-md; }
+  ul, ol { margin: $spacing-sm 0 $spacing-md $spacing-xl; }
+  li   { margin-bottom: $spacing-xs; }
+
+  strong { color: $text-primary; font-weight: $font-weight-semi; }
+
+  code {
+    background: rgba(108, 99, 255, 0.1);
+    color: $primary-light;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+  }
+
+  pre {
+    background: #0d0d14;
+    border: 1px solid $border-color;
+    border-radius: $radius-md;
+    padding: $spacing-lg;
+    overflow-x: auto;
+    margin: $spacing-md 0 $spacing-lg;
+
+    code {
+      background: none;
+      color: #e8e8f0;
+      padding: 0;
+      font-size: 0.82rem;
+      line-height: 1.7;
+    }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: $spacing-md 0 $spacing-lg;
+    font-size: $font-size-xs;
+    overflow-x: auto;
+    display: block;
+
+    th {
+      background: $bg-hover;
+      color: $text-primary;
+      font-weight: $font-weight-semi;
+      padding: $spacing-sm $spacing-md;
+      text-align: left;
+      border: 1px solid $border-color;
+    }
+
+    td {
+      padding: $spacing-sm $spacing-md;
+      border: 1px solid $border-color;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  }
+
+  blockquote {
+    border-left: 3px solid $primary;
+    padding: $spacing-sm $spacing-md;
+    margin: $spacing-md 0;
+    background: rgba(108, 99, 255, 0.05);
+    border-radius: 0 $radius-sm $radius-sm 0;
+    color: $text-muted;
+    font-style: italic;
+  }
+}
+
+// ─── Lesson navigation buttons ─────────────────────────────────
+
+.lessonActions {
+  display: flex;
+  gap: $spacing-md;
+  padding-top: $spacing-lg;
+  border-top: 1px solid $border-color;
+  flex-wrap: wrap;
+}
+
+.lessonCompleteBtn {
+  @include btn-primary;
+  flex: 1;
+  height: 44px;
+  font-size: $font-size-sm;
+}
+
+.lessonPrevBtn {
+  background: $bg-hover;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  padding: 0 $spacing-lg;
+  height: 44px;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+  cursor: pointer;
+  transition: all $transition-fast;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: $primary;
+    color: $primary-light;
+  }
 }

@@ -1,100 +1,94 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MdEdit, MdSave, MdClose, MdPerson, MdEmail, MdCalendarToday } from 'react-icons/md'
+import { useAppContext } from '../../context/AppContext'
 import topicsData from '../../data/topics.json'
 import styles from './Profile.module.scss'
 
 function Profile() {
   const { t } = useTranslation()
+  const { user, topicProgress, updateUserProfile, loadUser } = useAppContext()
 
-  // Load user from localStorage — this is what was saved on login/register
-  const savedUser = JSON.parse(localStorage.getItem('user') || '{}')
+  useEffect(() => { loadUser() }, [])
 
-  // Whether the form fields are editable
   const [editing, setEditing] = useState(false)
-
-  // Form state — pre-populated from localStorage
-  const [formData, setFormData] = useState({
-    name:  savedUser.name  || '',
-    email: savedUser.email || '',
-    bio:   savedUser.bio   || 'Learning MERN Stack one step at a time 🚀',
-  })
-
-  // Temp copy while editing — so Cancel discards changes
-  const [tempData, setTempData] = useState({ ...formData })
+  const [saving, setSaving] = useState(false)
+  const [tempData, setTempData] = useState({ name: '', email: '', bio: '' })
 
   const handleEdit = () => {
-    setTempData({ ...formData })  // snapshot current values
+    setTempData({
+      name:  user?.name  || '',
+      email: user?.email || '',
+      bio:   user?.bio   || '',
+    })
     setEditing(true)
   }
 
-  const handleSave = () => {
-    setFormData({ ...tempData })
-    // Persist to localStorage so name shows in Sidebar/Topbar too
-    localStorage.setItem('user', JSON.stringify({
-      ...savedUser,
-      name:  tempData.name,
-      email: tempData.email,
-      bio:   tempData.bio,
-    }))
-    setEditing(false)
+  const handleSave = async () => {
+    setSaving(true)
+    try {
+      await updateUserProfile({ name: tempData.name, bio: tempData.bio })
+      setEditing(false)
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const handleCancel = () => {
-    setTempData({ ...formData })  // discard changes
-    setEditing(false)
-  }
+  const handleCancel = () => setEditing(false)
 
-  // Build initials for avatar
-  const initials = formData.name
-    ? formData.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
+  const initials = user?.name
+    ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
     : '?'
 
-  // Stats (will come from backend later)
+  // Build a lookup map of topicProgress by topicId for the merged list
+  const progressMap = Object.fromEntries(
+    (topicProgress || []).map((tp) => [tp.topicId, tp])
+  )
+
   const stats = [
-    { icon: '🔥', label: 'Day Streak',     value: '7'   },
-    { icon: '✅', label: 'Topics Done',    value: '4'   },
-    { icon: '🧩', label: 'Quizzes Taken',  value: '12'  },
-    { icon: '🃏', label: 'Cards Reviewed', value: '48'  },
-    { icon: '📄', label: 'Docs Read',      value: '5'   },
-    { icon: '📊', label: 'Avg Quiz Score', value: '82%' },
+    { icon: '🔥', label: 'Day Streak',     value: user?.currentStreak     ?? 0 },
+    { icon: '✅', label: 'Topics Done',    value: user?.totalTopicsDone   ?? 0 },
+    { icon: '🧩', label: 'Quizzes Taken',  value: user?.totalQuizzesTaken ?? 0 },
+    { icon: '🃏', label: 'Cards Reviewed', value: user?.totalCardsReviewed ?? 0 },
+    { icon: '📄', label: 'Docs Read',      value: user?.totalDocsRead     ?? 0 },
+    { icon: '📊', label: 'Avg Quiz Score', value: `${user?.avgQuizScore ?? 0}%` },
   ]
 
-  // Achievements
   const achievements = [
-    { icon: '🏆', label: 'First Quiz',       desc: 'Completed your first quiz',          earned: true  },
-    { icon: '🔥', label: 'Week Streak',      desc: '7 days in a row',                    earned: true  },
-    { icon: '⚛️', label: 'React Master',     desc: 'Completed all React topics',         earned: true  },
-    { icon: '🍃', label: 'MongoDB Pro',      desc: 'Scored 100% on MongoDB quiz',        earned: false },
-    { icon: '🎯', label: 'Perfect Score',    desc: 'Got 5/5 on any quiz',                earned: false },
-    { icon: '🃏', label: 'Card Shark',       desc: 'Reviewed 100 flashcards',            earned: false },
+    { icon: '🏆', label: 'First Quiz',    desc: 'Completed your first quiz',     earned: (user?.totalQuizzesTaken ?? 0) >= 1 },
+    { icon: '🔥', label: 'Week Streak',   desc: '7 days in a row',               earned: (user?.currentStreak ?? 0) >= 7 },
+    { icon: '⚛️', label: 'React Master',  desc: 'Completed all React topics',    earned: (user?.totalTopicsDone ?? 0) >= 3 },
+    { icon: '🍃', label: 'MongoDB Pro',   desc: 'Scored 100% on MongoDB quiz',   earned: user?.mongodbPerfect === true },
+    { icon: '🎯', label: 'Perfect Score', desc: 'Got 100% on any quiz',          earned: (user?.bestQuizScore ?? 0) >= 100 },
+    { icon: '🃏', label: 'Card Shark',    desc: 'Reviewed 100 flashcards',       earned: (user?.totalCardsReviewed ?? 0) >= 100 },
   ]
+
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    : '—'
 
   return (
     <div className={styles.profilePage}>
 
-      {/* ── Top: Avatar card + Stats ── */}
       <div className={styles.topRow}>
 
-        {/* Avatar + user info card */}
         <div className={styles.avatarCard}>
           <div className={styles.avatarCircle}>{initials}</div>
 
           {!editing ? (
             <>
-              <h2 className={styles.userName}>{formData.name}</h2>
-              <p className={styles.userEmail}>{formData.email}</p>
-              <p className={styles.userBio}>{formData.bio}</p>
+              <h2 className={styles.userName}>{user?.name}</h2>
+              <p className={styles.userEmail}>{user?.email}</p>
+              <p className={styles.userBio}>{user?.bio || 'Learning MERN Stack one step at a time 🚀'}</p>
               <div className={styles.joinDate}>
                 <MdCalendarToday size={13} />
-                Member since May 2026
+                Member since {memberSince}
               </div>
               <button className={styles.editBtn} onClick={handleEdit}>
                 <MdEdit size={16} /> Edit Profile
               </button>
             </>
           ) : (
-            /* Edit form */
             <div className={styles.editForm}>
               <div className={styles.field}>
                 <label className={styles.label}>
@@ -108,13 +102,13 @@ function Profile() {
               </div>
               <div className={styles.field}>
                 <label className={styles.label}>
-                  <MdEmail size={14} /> Email
+                  <MdEmail size={14} /> Email (read-only)
                 </label>
                 <input
                   className={styles.input}
                   type="email"
-                  value={tempData.email}
-                  onChange={(e) => setTempData((p) => ({ ...p, email: e.target.value }))}
+                  value={user?.email || ''}
+                  disabled
                 />
               </div>
               <div className={styles.field}>
@@ -127,10 +121,10 @@ function Profile() {
                 />
               </div>
               <div className={styles.editActions}>
-                <button className={styles.saveBtn} onClick={handleSave}>
-                  <MdSave size={16} /> Save
+                <button className={styles.saveBtn} onClick={handleSave} disabled={saving}>
+                  <MdSave size={16} /> {saving ? 'Saving…' : 'Save'}
                 </button>
-                <button className={styles.cancelBtn} onClick={handleCancel}>
+                <button className={styles.cancelBtn} onClick={handleCancel} disabled={saving}>
                   <MdClose size={16} /> Cancel
                 </button>
               </div>
@@ -138,7 +132,6 @@ function Profile() {
           )}
         </div>
 
-        {/* Stats grid */}
         <div className={styles.statsSection}>
           <h3 className={styles.sectionTitle}>Learning Stats</h3>
           <div className={styles.statsGrid}>
@@ -154,30 +147,33 @@ function Profile() {
 
       </div>
 
-      {/* ── Topic Progress ── */}
+      {/* Topic Progress — merged static metadata + live progress */}
       <div className={styles.sectionCard}>
         <h3 className={styles.sectionTitle}>Topic Progress</h3>
         <div className={styles.progressList}>
-          {topicsData.map((topic) => (
-            <div className={styles.progressItem} key={topic.id}>
-              <div className={styles.progressMeta}>
-                <span className={styles.progressLabel}>
-                  {topic.icon} {topic.title}
-                </span>
-                <span className={styles.progressPct}>{topic.progress}%</span>
+          {topicsData.map((topic) => {
+            const pct = progressMap[topic.id]?.progressPct ?? 0
+            return (
+              <div className={styles.progressItem} key={topic.id}>
+                <div className={styles.progressMeta}>
+                  <span className={styles.progressLabel}>
+                    {topic.icon} {topic.title}
+                  </span>
+                  <span className={styles.progressPct}>{pct}%</span>
+                </div>
+                <div className={styles.progressTrack}>
+                  <div
+                    className={styles.progressFill}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
               </div>
-              <div className={styles.progressTrack}>
-                <div
-                  className={styles.progressFill}
-                  style={{ width: `${topic.progress}%` }}
-                />
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 
-      {/* ── Achievements ── */}
+      {/* Achievements */}
       <div className={styles.sectionCard}>
         <h3 className={styles.sectionTitle}>
           Achievements

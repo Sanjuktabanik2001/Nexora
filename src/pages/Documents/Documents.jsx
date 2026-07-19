@@ -1,25 +1,29 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MdSearch, MdArrowBack, MdAccessTime, MdMenuBook } from 'react-icons/md'
-import documentsData from '../../data/documents.json'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { useAppContext } from '../../context/AppContext'
 import styles from './Documents.module.scss'
 
 function Documents() {
   const { t } = useTranslation()
+  const { reads, authAxios, loadReads, refreshDashboard } = useAppContext()
 
-  // 'list' = document cards, 'read' = reading a document
+  const [documents, setDocuments] = useState([])
+  const [loading, setLoading] = useState(true)
   const [view, setView] = useState('list')
-
-  // The document currently being read
   const [activeDoc, setActiveDoc] = useState(null)
-
-  // Search input value
   const [search, setSearch] = useState('')
-
-  // Active category filter
   const [activeFilter, setActiveFilter] = useState('all')
 
-  const documents = documentsData
+  useEffect(() => {
+    authAxios('get', '/documents')
+      .then(res => setDocuments(res.data.map(d => ({ ...d, id: d.documentId }))))
+      .catch(err => console.error('Failed to load documents:', err))
+      .finally(() => setLoading(false))
+    loadReads()
+  }, [])
 
   const filters = [
     { id: 'all',      label: 'All' },
@@ -30,7 +34,6 @@ function Documents() {
     { id: 'mern',     label: 'MERN' },
   ]
 
-  // Filter + search combined — same pattern as Topics
   const filtered = documents.filter((doc) => {
     const matchesFilter = activeFilter === 'all' || doc.category === activeFilter
     const matchesSearch = doc.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -38,10 +41,21 @@ function Documents() {
     return matchesFilter && matchesSearch
   })
 
-  const openDoc = (doc) => {
-    setActiveDoc(doc)
+  const readIds = new Set((reads || []).map((r) => r.documentId))
+
+  const openDoc = async (doc) => {
+    const res = await authAxios('get', `/documents/${doc.id}`)
+    const fullDoc = { ...res.data, id: res.data.documentId }
+    setActiveDoc(fullDoc)
     setView('read')
-    window.scrollTo(0, 0)
+    globalThis.scrollTo(0, 0)
+
+    authAxios('post', `/documents/${doc.id}/read`, {
+      documentTitle: doc.title,
+      documentCategory: doc.category,
+    })
+      .then(() => { loadReads(); refreshDashboard() })
+      .catch((err) => console.error('Failed to record document read:', err))
   }
 
   const closeDoc = () => {
@@ -55,7 +69,6 @@ function Documents() {
       {/* ── VIEW 1: Document list ── */}
       {view === 'list' && (
         <>
-          {/* Header */}
           <div className={styles.header}>
             <div className={styles.headerLeft}>
               <h1 className={styles.pageTitle}>📄 {t('nav.documents')}</h1>
@@ -73,7 +86,6 @@ function Documents() {
             </div>
           </div>
 
-          {/* Filter tabs */}
           <div className={styles.filters}>
             {filters.map((f) => (
               <button
@@ -86,39 +98,49 @@ function Documents() {
             ))}
           </div>
 
-          {/* Document cards */}
-          <div className={styles.docsGrid}>
-            {filtered.map((doc) => (
-              <div
-                className={styles.docCard}
-                key={doc.id}
-                onClick={() => openDoc(doc)}
-              >
-                <div className={styles.docCardTop}>
-                  <span className={styles.docIcon}>{doc.icon}</span>
-                  <div className={styles.docBadges}>
-                    <span className={`${styles.badge} ${styles[doc.category]}`}>
-                      {doc.category}
+          {loading ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '40vh', color: 'var(--text-secondary)' }}>
+              Loading documents…
+            </div>
+          ) : (
+            <div className={styles.docsGrid}>
+              {filtered.map((doc) => (
+                <div
+                  className={styles.docCard}
+                  key={doc.id}
+                  onClick={() => openDoc(doc)}
+                >
+                  <div className={styles.docCardTop}>
+                    <span className={styles.docIcon}>{doc.icon}</span>
+                    <div className={styles.docBadges}>
+                      <span className={`${styles.badge} ${styles[doc.category]}`}>
+                        {doc.category}
+                      </span>
+                      <span className={styles.typeBadge}>{doc.type}</span>
+                      {readIds.has(doc.id) && (
+                        <span className={styles.readBadge}>✓ Read</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <h3 className={styles.docTitle}>{doc.title}</h3>
+                  <p className={styles.docDesc}>{doc.desc}</p>
+
+                  <div className={styles.docFooter}>
+                    <span className={styles.docMeta}>
+                      <MdAccessTime size={13} /> {doc.readTime}
                     </span>
-                    <span className={styles.typeBadge}>{doc.type}</span>
+                    <span className={styles.docMeta}>
+                      <MdMenuBook size={13} /> {doc.sectionCount} sections
+                    </span>
+                    <span className={styles.readLink}>
+                      {readIds.has(doc.id) ? 'Read again →' : 'Read →'}
+                    </span>
                   </div>
                 </div>
-
-                <h3 className={styles.docTitle}>{doc.title}</h3>
-                <p className={styles.docDesc}>{doc.desc}</p>
-
-                <div className={styles.docFooter}>
-                  <span className={styles.docMeta}>
-                    <MdAccessTime size={13} /> {doc.readTime}
-                  </span>
-                  <span className={styles.docMeta}>
-                    <MdMenuBook size={13} /> {doc.sections.length} sections
-                  </span>
-                  <span className={styles.readLink}>Read →</span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </>
       )}
 
@@ -126,7 +148,6 @@ function Documents() {
       {view === 'read' && activeDoc && (
         <div className={styles.readView}>
 
-          {/* Back button + title row */}
           <div className={styles.readHeader}>
             <button className={styles.backBtn} onClick={closeDoc}>
               <MdArrowBack size={18} /> Back to Documents
@@ -134,7 +155,6 @@ function Documents() {
           </div>
 
           <div className={styles.readCard}>
-            {/* Document title block */}
             <div className={styles.readTitleBlock}>
               <div className={styles.readIconRow}>
                 <span className={styles.readIcon}>{activeDoc.icon}</span>
@@ -155,21 +175,22 @@ function Documents() {
               <p className={styles.readDesc}>{activeDoc.desc}</p>
             </div>
 
-            {/* Sections */}
             <div className={styles.sections}>
               {activeDoc.sections.map((section, i) => (
-                <div className={styles.section} key={i}>
+                <div className={styles.section} key={section.heading ?? i}>
                   <h2 className={styles.sectionHeading}>
                     <span className={styles.sectionNum}>{i + 1}</span>
                     {section.heading}
                   </h2>
-                  {/* pre preserves whitespace and newlines from JSON */}
-                  <pre className={styles.sectionContent}>{section.content}</pre>
+                  <div className={styles.markdownContent}>
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {section.content}
+                    </ReactMarkdown>
+                  </div>
                 </div>
               ))}
             </div>
 
-            {/* Bottom nav */}
             <div className={styles.readFooter}>
               <button className={styles.backBtn} onClick={closeDoc}>
                 <MdArrowBack size={18} /> Back to Documents

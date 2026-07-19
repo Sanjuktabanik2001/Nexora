@@ -165,7 +165,7 @@
 }
 
 .cardBack {
-  background: linear-gradient(135deg, rgba(108, 99, 255, 0.15), rgba(0, 212, 170, 0.08));
+  background: linear-gradient(135deg, rgba(17, 11, 140, 0.15), rgba(2, 92, 74, 0.08));
   border: 1px solid rgba(108, 99, 255, 0.3);
   // Back face starts pre-rotated 180deg so it's hidden until card flips
   transform: rotateY(180deg);
@@ -181,7 +181,7 @@
 
 .cardText {
   font-size: $font-size-lg;
-  color: $text-primary;
+  color: black;
   line-height: 1.6;
   font-weight: $font-weight-medium;
 }

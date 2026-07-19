@@ -1,13 +1,13 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { useAuth0 } from '@auth0/auth0-react'
 import { useTranslation } from 'react-i18next'
 import {
   MdDashboard, MdMenuBook, MdQuiz, MdStyle,
   MdDescription, MdPerson, MdLogout, MdChevronLeft, MdChevronRight
 } from 'react-icons/md'
+import { useAppContext } from '../../context/AppContext'
 import styles from './Sidebar.module.scss'
 
-// ── Nav items config ───────────────────────────────────────────
-// Defined outside component so it doesn't re-create on every render
 const NAV_ITEMS = [
   { label: 'nav.dashboard',  icon: MdDashboard,  path: '/dashboard' },
   { label: 'nav.topics',     icon: MdMenuBook,   path: '/dashboard/topics',     badge: '9' },
@@ -18,38 +18,31 @@ const NAV_ITEMS = [
 
 function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
   const { t } = useTranslation()
-  const location = useLocation()  // gives us the current URL path
-  const navigate  = useNavigate()
+  const location = useLocation()
+  const { logout } = useAuth0()
+  const { user, resetContext } = useAppContext()
 
-  // Get user from localStorage (set during login/register)
-  const user = JSON.parse(localStorage.getItem('user') || '{}')
-
-  // Build initials for avatar from user's name
-  const initials = user.name
+  const initials = user?.name
     ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
     : '?'
 
   const handleLogout = () => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-    navigate('/login')
+    resetContext()
+    logout({ logoutParams: { returnTo: globalThis.location.origin } })
   }
 
-  // Compose class names dynamically
   const sidebarClass = [
     styles.sidebar,
-    collapsed   ? styles.collapsed   : '',
-    mobileOpen  ? styles.mobileOpen  : '',
+    collapsed   ? styles.collapsed  : '',
+    mobileOpen  ? styles.mobileOpen : '',
   ].join(' ')
 
   return (
     <>
-      {/* Mobile overlay — clicking it closes the sidebar */}
       {mobileOpen && <div className={styles.overlay} onClick={onCloseMobile} />}
 
       <aside className={sidebarClass}>
 
-        {/* Brand + collapse toggle */}
         <div className={styles.brand}>
           <div className={styles.brandLeft}>
             <div className={styles.brandIcon}>🧠</div>
@@ -64,13 +57,11 @@ function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
           </button>
         </div>
 
-        {/* Navigation */}
         <nav className={styles.nav}>
           <span className={styles.sectionTitle}>Menu</span>
 
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
-            // exact match for dashboard home, startsWith for sub-routes
             const isActive = item.path === '/dashboard'
               ? location.pathname === '/dashboard'
               : location.pathname.startsWith(item.path)
@@ -80,7 +71,7 @@ function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
                 key={item.path}
                 to={item.path}
                 className={`${styles.navItem} ${isActive ? styles.active : ''}`}
-                onClick={onCloseMobile}  // close mobile sidebar on navigation
+                onClick={onCloseMobile}
               >
                 <Icon className={styles.navIcon} />
                 <span className={styles.navLabel}>{t(item.label)}</span>
@@ -103,13 +94,12 @@ function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
           </Link>
         </nav>
 
-        {/* Bottom: user info + logout */}
         <div className={styles.sidebarBottom}>
           <div className={styles.userInfo}>
             <div className={styles.avatar}>{initials}</div>
             <div>
-              <div className={styles.userName}>{user.name}</div>
-              <div className={styles.userEmail}>{user.email}</div>
+              <div className={styles.userName}>{user?.name}</div>
+              <div className={styles.userEmail}>{user?.email}</div>
             </div>
           </div>
 

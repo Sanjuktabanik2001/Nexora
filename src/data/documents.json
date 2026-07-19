@@ -10,19 +10,19 @@
     "sections": [
       {
         "heading": "Basic CRUD",
-        "content": "insertOne({ name: 'Alice' })\ninsertMany([{...}, {...}])\nfind({ age: { $gt: 18 } })\nfindOne({ _id: id })\nupdateOne({ _id: id }, { $set: { name: 'Bob' } })\ndeleteOne({ _id: id })"
+        "content": "The four core operations — Create, Read, Update, Delete.\n\n```js\n// Create\ndb.users.insertOne({ name: 'Alice', age: 25 })\ndb.users.insertMany([{ name: 'Bob' }, { name: 'Carol' }])\n\n// Read\ndb.users.find({ age: { $gt: 18 } })\ndb.users.findOne({ _id: id })\n\n// Update\ndb.users.updateOne({ _id: id }, { $set: { name: 'Bob' } })\ndb.users.updateMany({ active: false }, { $set: { active: true } })\n\n// Delete\ndb.users.deleteOne({ _id: id })\ndb.users.deleteMany({ age: { $lt: 18 } })\n```"
       },
       {
         "heading": "Query Operators",
-        "content": "$eq — equal\n$ne — not equal\n$gt / $gte — greater than / or equal\n$lt / $lte — less than / or equal\n$in — value in array\n$nin — value not in array\n$and / $or — logical operators\n$exists — field exists check"
+        "content": "Use these inside `find()` and `updateMany()` filters.\n\n| Operator | Meaning |\n|---|---|\n| `$eq` | Equal |\n| `$ne` | Not equal |\n| `$gt` / `$gte` | Greater than / or equal |\n| `$lt` / `$lte` | Less than / or equal |\n| `$in` | Value in array |\n| `$nin` | Value not in array |\n| `$and` / `$or` | Logical operators |\n| `$exists` | Field exists check |\n\n```js\n// Example — find users aged 18–30 who are active\ndb.users.find({\n  age: { $gte: 18, $lte: 30 },\n  active: { $exists: true }\n})\n```"
       },
       {
         "heading": "Aggregation Pipeline",
-        "content": "$match  — filter documents (like WHERE)\n$group  — group and aggregate (like GROUP BY)\n$sort   — sort results\n$project — select specific fields\n$limit  — limit number of results\n$lookup — join with another collection"
+        "content": "Aggregation lets you transform and group documents in stages.\n\n| Stage | Purpose |\n|---|---|\n| `$match` | Filter documents (like SQL WHERE) |\n| `$group` | Group and aggregate (like GROUP BY) |\n| `$sort` | Sort results |\n| `$project` | Select specific fields |\n| `$limit` | Limit number of results |\n| `$lookup` | Join with another collection |\n\n```js\n// Example — average age per city\ndb.users.aggregate([\n  { $match: { active: true } },\n  { $group: { _id: '$city', avgAge: { $avg: '$age' } } },\n  { $sort: { avgAge: -1 } }\n])\n```"
       },
       {
         "heading": "Indexes",
-        "content": "db.collection.createIndex({ field: 1 })   // ascending\ndb.collection.createIndex({ field: -1 })  // descending\ndb.collection.createIndex({ field: 1 }, { unique: true })\ndb.collection.getIndexes()\ndb.collection.dropIndex('index_name')"
+        "content": "Indexes speed up queries dramatically on large collections.\n\n```js\n// Create ascending index\ndb.collection.createIndex({ field: 1 })\n\n// Create descending index\ndb.collection.createIndex({ field: -1 })\n\n// Unique index — prevents duplicate values\ndb.collection.createIndex({ email: 1 }, { unique: true })\n\n// Compound index — optimises multi-field queries\ndb.collection.createIndex({ city: 1, age: -1 })\n\n// List all indexes\ndb.collection.getIndexes()\n\n// Drop an index\ndb.collection.dropIndex('index_name')\n```\n\n> **Tip:** Always index fields you use in `find()`, `sort()`, or `$match` on large collections."
       }
     ]
   },
@@ -37,19 +37,19 @@
     "sections": [
       {
         "heading": "Setup",
-        "content": "npm install express\n\nconst express = require('express')\nconst app = express()\n\napp.use(express.json())\napp.use(express.urlencoded({ extended: true }))\n\napp.listen(5000, () => console.log('Server running on port 5000'))"
+        "content": "Install Express and create a basic server.\n\n```bash\nnpm install express dotenv\n```\n\n```js\nconst express = require('express')\nconst app = express()\n\n// Parse incoming JSON bodies\napp.use(express.json())\napp.use(express.urlencoded({ extended: true }))\n\napp.listen(5000, () => console.log('Server running on port 5000'))\n```"
       },
       {
         "heading": "Routing",
-        "content": "app.get('/users', (req, res) => res.json(users))\napp.post('/users', (req, res) => { ... })\napp.put('/users/:id', (req, res) => { ... })\napp.delete('/users/:id', (req, res) => { ... })\n\n// Router module\nconst router = express.Router()\nrouter.get('/', handler)\napp.use('/api/users', router)"
+        "content": "Define routes for each HTTP method and organise them with Router.\n\n```js\n// Inline routes\napp.get('/users',     (req, res) => res.json(users))\napp.post('/users',    (req, res) => { /* create */ })\napp.put('/users/:id', (req, res) => { /* update */ })\napp.delete('/users/:id', (req, res) => { /* delete */ })\n\n// Router module — keeps files small\nconst router = express.Router()\n\nrouter.get('/',    getAllUsers)\nrouter.post('/',   createUser)\nrouter.get('/:id', getUserById)\n\napp.use('/api/users', router)\n```\n\n**Route parameters** are accessed via `req.params.id`.\n**Query strings** like `?page=2` via `req.query.page`."
       },
       {
         "heading": "Middleware",
-        "content": "// Custom middleware\napp.use((req, res, next) => {\n  console.log(req.method, req.url)\n  next() // must call next() or request hangs\n})\n\n// Third-party middleware\napp.use(cors())\napp.use(helmet())\napp.use(morgan('dev'))"
+        "content": "Middleware runs between the request and the response. Always call `next()` or the request will hang.\n\n```js\n// Custom logging middleware\napp.use((req, res, next) => {\n  console.log(`${req.method} ${req.url}`)\n  next()\n})\n\n// Route-level middleware — only runs for /admin routes\napp.use('/admin', requireAuth)\n\n// Third-party middleware\napp.use(cors())\napp.use(helmet())   // sets secure HTTP headers\napp.use(morgan('dev')) // request logger\n```\n\n> Order matters — middleware runs top to bottom."
       },
       {
         "heading": "Error Handling",
-        "content": "// Error middleware — 4 parameters, must be last\napp.use((err, req, res, next) => {\n  console.error(err.stack)\n  res.status(err.status || 500).json({\n    message: err.message || 'Internal Server Error'\n  })\n})\n\n// Async error wrapper\nconst asyncHandler = (fn) => (req, res, next) =>\n  Promise.resolve(fn(req, res, next)).catch(next)"
+        "content": "Express catches errors passed to `next(err)`. The error handler must have **four parameters** and be registered **last**.\n\n```js\n// Throw errors from any route\napp.get('/user/:id', async (req, res, next) => {\n  try {\n    const user = await User.findById(req.params.id)\n    if (!user) return res.status(404).json({ error: 'Not found' })\n    res.json(user)\n  } catch (err) {\n    next(err) // passes to error handler\n  }\n})\n\n// Error handler — 4 params, must be last\napp.use((err, req, res, next) => {\n  const status = err.status || 500\n  res.status(status).json({ error: err.message || 'Internal Server Error' })\n})\n```\n\nInstall `express-async-errors` to avoid wrapping every route in try/catch."
       }
     ]
   },
@@ -64,19 +64,19 @@
     "sections": [
       {
         "heading": "useState",
-        "content": "const [count, setCount] = useState(0)\n\n// Update with value\nsetCount(5)\n\n// Update based on previous value — always use this form\nsetCount((prev) => prev + 1)\n\n// Object state — spread to keep other fields\nsetForm((prev) => ({ ...prev, email: 'new@email.com' }))"
+        "content": "Manages local component state. Returns the current value and a setter function.\n\n```jsx\nconst [count, setCount] = useState(0)\n\n// Set directly\nsetCount(5)\n\n// Update based on previous value — always use this form for counters\nsetCount((prev) => prev + 1)\n\n// Object state — spread to keep other fields\nconst [form, setForm] = useState({ name: '', email: '' })\nsetForm((prev) => ({ ...prev, email: 'new@email.com' }))\n```\n\n> **Rule:** Never mutate state directly. Always use the setter."
       },
       {
         "heading": "useEffect",
-        "content": "// Runs after every render\nuseEffect(() => { doSomething() })\n\n// Runs once on mount only\nuseEffect(() => { fetchData() }, [])\n\n// Runs when dep changes\nuseEffect(() => { refetch() }, [userId])\n\n// Cleanup on unmount\nuseEffect(() => {\n  const sub = subscribe()\n  return () => sub.unsubscribe()\n}, [])"
+        "content": "Runs side effects after render — data fetching, subscriptions, timers.\n\n```jsx\n// Runs after every render\nuseEffect(() => { doSomething() })\n\n// Runs once on mount only (empty dependency array)\nuseEffect(() => {\n  fetchData()\n}, [])\n\n// Runs when userId changes\nuseEffect(() => {\n  refetch(userId)\n}, [userId])\n\n// Cleanup on unmount — prevents memory leaks\nuseEffect(() => {\n  const sub = subscribe()\n  return () => sub.unsubscribe() // cleanup function\n}, [])\n```\n\n| Dependency Array | When it runs |\n|---|---|\n| Not provided | After every render |\n| `[]` | Once on mount |\n| `[value]` | On mount + when value changes |"
       },
       {
         "heading": "useContext",
-        "content": "// 1. Create context\nconst ThemeContext = createContext()\n\n// 2. Provide it\n<ThemeContext.Provider value={{ theme, setTheme }}>\n  <App />\n</ThemeContext.Provider>\n\n// 3. Consume anywhere in the tree\nconst { theme } = useContext(ThemeContext)"
+        "content": "Share state across the component tree without prop drilling.\n\n```jsx\n// 1. Create the context\nconst ThemeContext = createContext()\n\n// 2. Wrap your app with a Provider\nfunction App() {\n  const [theme, setTheme] = useState('dark')\n  return (\n    <ThemeContext.Provider value={{ theme, setTheme }}>\n      <Layout />\n    </ThemeContext.Provider>\n  )\n}\n\n// 3. Consume anywhere inside the tree\nfunction Button() {\n  const { theme, setTheme } = useContext(ThemeContext)\n  return <button onClick={() => setTheme('light')}>{theme}</button>\n}\n```"
       },
       {
         "heading": "useRef",
-        "content": "// DOM reference\nconst inputRef = useRef(null)\n<input ref={inputRef} />\ninputRef.current.focus()\n\n// Mutable value that doesn't cause re-render\nconst timerRef = useRef(null)\ntimerRef.current = setTimeout(fn, 1000)\nclearTimeout(timerRef.current)"
+        "content": "`useRef` returns a mutable object that persists across renders without causing re-renders.\n\n```jsx\n// DOM reference — focus an input on mount\nconst inputRef = useRef(null)\n\nuseEffect(() => {\n  inputRef.current.focus()\n}, [])\n\nreturn <input ref={inputRef} />\n\n// Mutable value — store a timer ID without triggering re-render\nconst timerRef = useRef(null)\n\nconst start = () => {\n  timerRef.current = setTimeout(() => console.log('done'), 1000)\n}\n\nconst cancel = () => clearTimeout(timerRef.current)\n```\n\n> **Difference from state:** Changing `ref.current` does **not** cause a re-render."
       }
     ]
   },
@@ -91,19 +91,19 @@
     "sections": [
       {
         "heading": "Project Structure",
-        "content": "server/\n├── config/       ← db connection, env vars\n├── controllers/  ← request handlers\n├── middleware/   ← auth, error handlers\n├── models/       ← Mongoose schemas\n├── routes/       ← Express routers\n└── server.js     ← app entry point"
+        "content": "A clean folder layout keeps large backends maintainable.\n\n```\nserver/\n├── config/       ← DB connection, env validation\n├── controllers/  ← Request handlers (business logic)\n├── middleware/   ← Auth, error handlers, rate limiting\n├── models/       ← Mongoose schemas\n├── routes/       ← Express routers\n├── utils/        ← Shared helpers\n└── server.js     ← App entry point\n```\n\n**Rule of thumb:** Controllers call models. Routes call controllers. Middleware sits in between."
       },
       {
         "heading": "Environment Variables",
-        "content": "// .env file (never commit this)\nPORT=5000\nMONGO_URI=mongodb://localhost:27017/myapp\nJWT_SECRET=your_super_secret_key\n\n// Load with dotenv\nrequire('dotenv').config()\n\n// Access anywhere\nprocess.env.MONGO_URI\nprocess.env.JWT_SECRET"
+        "content": "Never hardcode secrets. Store them in `.env` and load with `dotenv`.\n\n```bash\n# .env — never commit this file\nPORT=5000\nMONGO_URI=mongodb://localhost:27017/myapp\nJWT_SECRET=your_super_secret_key\nNODE_ENV=development\n```\n\n```js\n// Load at the top of server.js\nrequire('dotenv').config()\n\n// Access anywhere in the app\nconst port = process.env.PORT || 5000\nconst uri  = process.env.MONGO_URI\n```\n\n> Add `.env` to `.gitignore` immediately — leaked secrets are a major security risk."
       },
       {
         "heading": "JWT Authentication",
-        "content": "const jwt = require('jsonwebtoken')\nconst bcrypt = require('bcryptjs')\n\n// Hash password before saving\nconst salt = await bcrypt.genSalt(10)\nuser.password = await bcrypt.hash(password, salt)\n\n// Generate token on login\nconst token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' })\n\n// Verify token in middleware\nconst decoded = jwt.verify(token, process.env.JWT_SECRET)"
+        "content": "JSON Web Tokens let you authenticate users without sessions.\n\n```js\nconst jwt    = require('jsonwebtoken')\nconst bcrypt = require('bcryptjs')\n\n// 1. Hash password before saving to DB\nconst salt = await bcrypt.genSalt(10)\nuser.password = await bcrypt.hash(plainPassword, salt)\n\n// 2. Compare on login\nconst isMatch = await bcrypt.compare(plainPassword, user.password)\n\n// 3. Generate token on successful login\nconst token = jwt.sign(\n  { id: user._id },\n  process.env.JWT_SECRET,\n  { expiresIn: '7d' }\n)\n\n// 4. Verify in middleware\nconst decoded = jwt.verify(token, process.env.JWT_SECRET)\n// decoded.id === user._id\n```"
       },
       {
         "heading": "Mongoose Schema",
-        "content": "const mongoose = require('mongoose')\n\nconst userSchema = new mongoose.Schema({\n  name:     { type: String, required: true },\n  email:    { type: String, required: true, unique: true },\n  password: { type: String, required: true },\n}, { timestamps: true })\n\nmodule.exports = mongoose.model('User', userSchema)"
+        "content": "Define your data shape with Mongoose. Schemas provide validation and type-casting.\n\n```js\nconst mongoose = require('mongoose')\n\nconst userSchema = new mongoose.Schema(\n  {\n    name:     { type: String, required: true, trim: true },\n    email:    { type: String, required: true, unique: true, lowercase: true },\n    password: { type: String, required: true, minlength: 6 },\n    role:     { type: String, enum: ['user', 'admin'], default: 'user' },\n  },\n  { timestamps: true } // adds createdAt and updatedAt automatically\n)\n\nmodule.exports = mongoose.model('User', userSchema)\n```\n\n**Useful options:**\n- `trim: true` — strips whitespace\n- `lowercase: true` — normalises email\n- `timestamps: true` — auto date fields"
       }
     ]
   },
@@ -118,19 +118,19 @@
     "sections": [
       {
         "heading": "How MERN Connects",
-        "content": "React (Frontend — port 3000/5173)\n  ↓  fetch/axios HTTP request\nExpress + Node (Backend — port 5000)\n  ↓  Mongoose query\nMongoDB (Database — port 27017)\n\nReact never talks to MongoDB directly.\nAll data goes through the Express API."
+        "content": "Each layer has a single responsibility.\n\n```\nReact (Frontend — port 5173)\n      ↓  axios / fetch HTTP request\nExpress + Node.js (API — port 5000)\n      ↓  Mongoose query\nMongoDB (Database — port 27017)\n```\n\n> **Important:** React never talks to MongoDB directly. All data flows through the Express API.\n\n| Layer | Responsibility |\n|---|---|\n| React | UI, user interaction, state |\n| Express | Routes, middleware, auth |\n| Node.js | Runtime, file system, env |\n| MongoDB | Persistent data storage |"
       },
       {
         "heading": "Connecting React to Express",
-        "content": "// In React — fetch data from backend\nuseEffect(() => {\n  axios.get('http://localhost:5000/api/topics')\n    .then(res => setTopics(res.data))\n    .catch(err => console.error(err))\n}, [])\n\n// Vite proxy (vite.config.js) — avoids CORS in dev\nserver: {\n  proxy: {\n    '/api': 'http://localhost:5000'\n  }\n}"
+        "content": "Use Axios in React to call your backend API.\n\n```jsx\n// Fetch data from backend on mount\nuseEffect(() => {\n  axios.get('/api/topics')\n    .then(res => setTopics(res.data))\n    .catch(err => console.error(err))\n}, [])\n\n// POST data\nconst submit = async (data) => {\n  const res = await axios.post('/api/users', data)\n  console.log(res.data)\n}\n```\n\nConfigure a **Vite proxy** to avoid CORS errors in development:\n\n```js\n// vite.config.js\nexport default {\n  server: {\n    proxy: {\n      '/api': 'http://localhost:5000'\n    }\n  }\n}\n```"
       },
       {
         "heading": "CORS Setup",
-        "content": "npm install cors\n\nconst cors = require('cors')\n\napp.use(cors({\n  origin: 'http://localhost:5173', // React dev URL\n  credentials: true\n}))\n\n// In production, set origin to your actual domain"
+        "content": "Browsers block cross-origin requests by default. Configure CORS on the Express server.\n\n```bash\nnpm install cors\n```\n\n```js\nconst cors = require('cors')\n\napp.use(cors({\n  origin: 'http://localhost:5173', // React dev server\n  credentials: true               // allows cookies / auth headers\n}))\n```\n\nIn **production**, replace the origin with your real domain:\n\n```js\napp.use(cors({\n  origin: process.env.CLIENT_URL,\n  credentials: true\n}))\n```"
       },
       {
         "heading": "Deployment Checklist",
-        "content": "✅ Set NODE_ENV=production\n✅ Move secrets to hosting env vars\n✅ Build React: npm run build\n✅ Serve React build from Express in production\n✅ Set MongoDB Atlas connection string\n✅ Configure CORS for production domain\n✅ Add rate limiting (express-rate-limit)\n✅ Enable HTTPS"
+        "content": "Before going live, verify each item.\n\n**Environment**\n- Set `NODE_ENV=production`\n- Move all secrets to hosting environment variables (never `.env` in git)\n- Set `MONGO_URI` to your Atlas connection string\n\n**Frontend**\n- Run `npm run build` — generates the `dist/` folder\n- Serve `dist/` from Express in production\n\n**Security**\n- Configure CORS for your production domain\n- Add rate limiting with `express-rate-limit`\n- Enable HTTPS (handled by your host or a reverse proxy)\n\n**Database**\n- Whitelist your server IP in MongoDB Atlas\n- Create a dedicated DB user with minimal permissions\n\n```js\n// Serve React build from Express\napp.use(express.static(path.join(__dirname, '../client/dist')))\napp.get('*', (req, res) =>\n  res.sendFile(path.join(__dirname, '../client/dist/index.html'))\n)\n```"
       }
     ]
   }

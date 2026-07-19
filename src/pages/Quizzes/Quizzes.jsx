@@ -1,45 +1,43 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppContext } from '../../context/AppContext'
 import styles from './Quizzes.module.scss'
-import quizzesData from '../../data/quizzes.json'
 
 function Quizzes() {
   const { t } = useTranslation()
+  const { authAxios, refreshDashboard, loadUser } = useAppContext()
 
-  // 3 possible views: 'list' | 'active' | 'results'
+  const [quizzes, setQuizzes] = useState([])
+  const [loading, setLoading] = useState(true)
   const [view, setView] = useState('list')
-
-  // Which quiz the user picked
   const [activeQuiz, setActiveQuiz] = useState(null)
-
-  // Which question number we're on (0-indexed)
   const [currentQ, setCurrentQ] = useState(0)
-
-  // Stores user's chosen answer index per question
   const [answers, setAnswers] = useState({})
-
-  // Whether the current question has been submitted (show correct/wrong)
   const [submitted, setSubmitted] = useState(false)
-
-  // How many wrong attempts on the current question (max 2)
   const [attempts, setAttempts] = useState(0)
-
-  // Stores indices of wrong options chosen — shown as red during try-again
   const [wrongOptions, setWrongOptions] = useState([])
+  const [resultSaved, setResultSaved] = useState(false)
 
-  // All quizzes with their questions
-  const quizzes = quizzesData
-  // Helpers
-  const startQuiz = (quiz) => {
-    setActiveQuiz(quiz)
+  useEffect(() => {
+    authAxios('get', '/quizzes')
+      .then(res => setQuizzes(res.data.map(q => ({ ...q, id: q.quizId }))))
+      .catch(err => console.error('Failed to load quizzes:', err))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const startQuiz = async (quiz) => {
+    const res = await authAxios('get', `/quizzes/${quiz.id}`)
+    const fullQuiz = { ...res.data, id: res.data.quizId }
+    setActiveQuiz(fullQuiz)
     setCurrentQ(0)
     setAnswers({})
     setSubmitted(false)
+    setResultSaved(false)
     setView('active')
   }
 
   const selectAnswer = (optionIndex) => {
-    if (submitted) return  // can't change after submitting
+    if (submitted) return
     setAnswers((prev) => ({ ...prev, [currentQ]: optionIndex }))
   }
 
@@ -49,19 +47,16 @@ function Quizzes() {
     const isCorrect = answers[currentQ] === activeQuiz.questions[currentQ].correct
 
     if (isCorrect) {
-      // Correct — finalize immediately
       setSubmitted(true)
     } else if (attempts < 1) {
-      // First wrong attempt — mark it red, clear selection, let them try again
       setWrongOptions((prev) => [...prev, answers[currentQ]])
       setAttempts(1)
       setAnswers((prev) => {
         const updated = { ...prev }
-        delete updated[currentQ]  // clear so they can pick a fresh option
+        delete updated[currentQ]
         return updated
       })
     } else {
-      // Second wrong attempt — game over for this question, reveal correct
       setWrongOptions((prev) => [...prev, answers[currentQ]])
       setSubmitted(true)
     }
@@ -85,6 +80,30 @@ function Quizzes() {
     }, 0)
   }
 
+  const buildAnswersArray = () =>
+    activeQuiz.questions.map((q, i) => ({
+      questionIndex: i,
+      selectedOption: answers[i] ?? -1,
+      isCorrect: answers[i] === q.correct,
+    }))
+
+  useEffect(() => {
+    if (view !== 'results' || !activeQuiz || resultSaved) return
+
+    const score = calcScore()
+    setResultSaved(true)
+
+    authAxios('post', `/quizzes/${activeQuiz.id}/result`, {
+      quizTitle: activeQuiz.title,
+      quizCategory: activeQuiz.category,
+      score,
+      total: activeQuiz.questions.length,
+      answers: buildAnswersArray(),
+    })
+      .then(() => { refreshDashboard(); loadUser() })
+      .catch((err) => console.error('Failed to save quiz result:', err))
+  }, [view])
+
   const resetQuiz = () => {
     setView('list')
     setActiveQuiz(null)
@@ -93,6 +112,7 @@ function Quizzes() {
     setSubmitted(false)
     setAttempts(0)
     setWrongOptions([])
+    setResultSaved(false)
   }
 
   return (
@@ -108,27 +128,32 @@ function Quizzes() {
             </div>
           </div>
 
-          <div className={styles.quizGrid}>
-            {quizzes.map((quiz) => (
-              <div className={styles.quizCard} key={quiz.id}>
-                <div className={styles.quizCardTop}>
-                  <span className={styles.quizIcon}>{quiz.icon}</span>
-                  <span className={`${styles.badge} ${styles[quiz.category]}`}>
-                    {quiz.category}
-                  </span>
+          {loading ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '40vh', color: 'var(--text-secondary)' }}>
+              Loading quizzes…
+            </div>
+          ) : (
+            <div className={styles.quizGrid}>
+              {quizzes.map((quiz) => (
+                <div className={styles.quizCard} key={quiz.id}>
+                  <div className={styles.quizCardTop}>
+                    <span className={styles.quizIcon}>{quiz.icon}</span>
+                    <span className={`${styles.badge} ${styles[quiz.category]}`}>
+                      {quiz.category}
+                    </span>
+                  </div>
+                  <h3 className={styles.quizTitle}>{quiz.title}</h3>
+                  <p className={styles.quizDesc}>{quiz.desc}</p>
+                  <div className={styles.quizMeta}>
+                    <span>⏱ {quiz.duration}</span>
+                  </div>
+                  <button className={styles.startBtn} onClick={() => startQuiz(quiz)}>
+                    🚀 Start Quiz
+                  </button>
                 </div>
-                <h3 className={styles.quizTitle}>{quiz.title}</h3>
-                <p className={styles.quizDesc}>{quiz.desc}</p>
-                <div className={styles.quizMeta}>
-                  <span>⏱ {quiz.duration}</span>
-                  <span>❓ {quiz.questions.length} questions</span>
-                </div>
-                <button className={styles.startBtn} onClick={() => startQuiz(quiz)}>
-                  🚀 Start Quiz
-                </button>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </>
       )}
 
@@ -136,7 +161,6 @@ function Quizzes() {
       {view === 'active' && activeQuiz && (
         <div className={styles.quizActive}>
 
-          {/* Top bar: back + progress */}
           <div className={styles.quizTopBar}>
             <button className={styles.backBtn} onClick={resetQuiz}>← Back</button>
             <span className={styles.quizProgress}>
@@ -144,7 +168,6 @@ function Quizzes() {
             </span>
           </div>
 
-          {/* Progress track */}
           <div className={styles.progressTrack}>
             <div
               className={styles.progressFill}
@@ -152,26 +175,21 @@ function Quizzes() {
             />
           </div>
 
-          {/* Question card */}
           <div className={styles.questionCard}>
             <h2 className={styles.questionText}>
               {activeQuiz.questions[currentQ].q}
             </h2>
 
-            {/* Options */}
             <div className={styles.options}>
               {activeQuiz.questions[currentQ].options.map((option, i) => {
                 const isSelected = answers[currentQ] === i
                 const isCorrect  = activeQuiz.questions[currentQ].correct === i
 
-                // Determine style after submission
-                // Determine style after submission
                 let optClass = styles.option
                 if (submitted) {
                   if (isCorrect)                         optClass = `${styles.option} ${styles.correct}`
                   else if (wrongOptions.includes(i))     optClass = `${styles.option} ${styles.wrong}`
                 } else if (wrongOptions.includes(i)) {
-                  // Show red for previously wrong attempt during try-again phase
                   optClass = `${styles.option} ${styles.wrong}`
                 } else if (isSelected) {
                   optClass = `${styles.option} ${styles.selected}`
@@ -192,14 +210,12 @@ function Quizzes() {
               })}
             </div>
 
-            {/* Try-again warning — only after first wrong attempt */}
             {!submitted && attempts === 1 && (
               <div className={styles.feedbackWrong}>
                 ❌ Wrong! You have 1 attempt remaining.
               </div>
             )}
 
-            {/* Final feedback after submission */}
             {submitted && (
               <div className={
                 answers[currentQ] === activeQuiz.questions[currentQ].correct
@@ -213,7 +229,6 @@ function Quizzes() {
               </div>
             )}
 
-            {/* Action buttons */}
             <div className={styles.actionRow}>
               {!submitted ? (
                 <button
@@ -254,8 +269,12 @@ function Quizzes() {
                 ? 'Good job! Keep practicing.'
                 : 'Keep studying — you got this!'}
             </p>
+            {resultSaved && (
+              <p style={{ color: 'var(--accent)', fontSize: '0.8rem', marginBottom: '0.5rem' }}>
+                ✓ Score saved
+              </p>
+            )}
 
-            {/* Answer review */}
             <div className={styles.reviewList}>
               {activeQuiz.questions.map((q, i) => (
                 <div key={i} className={styles.reviewItem}>

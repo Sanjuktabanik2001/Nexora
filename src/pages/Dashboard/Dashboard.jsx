@@ -6,33 +6,64 @@ import Topbar  from '../../components/Topbar/Topbar'
 import styles  from './Dashboard.module.scss'
 import Topics from '../Topics/Topics'
 import Quizzes from '../Quizzes/Quizzes'
-import dashboardData from '../../data/dashboard.json'
 import FlashCards from '../FlashCards/FlashCard'
 import Documents from '../Documents/Documents'
 import Profile from '../Profile/Profile'
-// ─────────────────────────────────────────────────────────────
-// Dashboard Home — shown at /dashboard
-// ─────────────────────────────────────────────────────────────
+import { useAppContext } from '../../context/AppContext'
+
+const CATEGORY_COLORS = {
+  mongodb: '#28c76f',
+  express: '#ff9f43',
+  react:   '#6c63ff',
+  node:    '#00cfe8',
+}
+
+const QUICK_CARDS = [
+  { icon: '📚', title: 'Topics',      desc: 'Browse all MERN topics',       footer: '9 topics',    path: '/dashboard/topics' },
+  { icon: '🧩', title: 'Quizzes',     desc: 'Test your knowledge',           footer: '5 quizzes',   path: '/dashboard/quizzes' },
+  { icon: '🃏', title: 'Flashcards',  desc: 'Review key concepts',           footer: '4 decks',     path: '/dashboard/flashcards' },
+  { icon: '📄', title: 'Documents',   desc: 'Reference guides & cheatsheets',footer: '5 docs',      path: '/dashboard/documents' },
+  { icon: '👤', title: 'Profile',     desc: 'View your progress & stats',    footer: 'Your account',path: '/dashboard/profile' },
+  { icon: '🎯', title: 'Daily Challenge', desc: 'One quiz a day',            footer: 'Quick win',   path: '/dashboard/quizzes' },
+]
+
 function DashboardHome() {
   const { t } = useTranslation()
-  const user  = JSON.parse(localStorage.getItem('user') || '{}')
+  const { user, dashboardStats, loading } = useAppContext()
 
-  const { stats, topicProgress, quickCards, activity } = dashboardData
+  const stats = dashboardStats ? [
+    { icon: '🔥', labelKey: 'dashboard.streak',    value: dashboardStats.stats.streak,       bg: '#fff3e0', color: '#ff9f43' },
+    { icon: '✅', labelKey: 'dashboard.completed',  value: dashboardStats.stats.completed,    bg: '#e8f5e9', color: '#28c76f' },
+    { icon: '📊', labelKey: 'dashboard.avgscore',   value: `${dashboardStats.stats.avgScore}%`, bg: '#ede7f6', color: '#6c63ff' },
+    { icon: '⏱',  labelKey: 'dashboard.hours',      value: `${dashboardStats.stats.hoursLearned}h`, bg: '#e3f2fd', color: '#00cfe8' },
+  ] : []
+
+  const topicProgress = dashboardStats?.topicProgress ?? []
+  const activity = dashboardStats?.recentActivity ?? []
 
   return (
     <>
-      {/* Welcome banner */}
       <div className={styles.welcomeBanner}>
         <div className={styles.welcomeText}>
-          <h2>{t('dashboard.welcome')}, {user.name?.split(' ')[0]} 👋</h2>
-          <p>{t('dashboard.continuelearning')} — you're on a <strong>7-day streak!</strong></p>
+          <h2>{t('dashboard.welcome')}, {user?.name?.split(' ')[0]} 👋</h2>
+          <p>{t('dashboard.continuelearning')} — you're on a <strong>{dashboardStats?.stats.streak ?? 0}-day streak!</strong></p>
         </div>
         <div className={styles.welcomeEmoji}>🧠</div>
       </div>
 
       {/* Stats row */}
       <div className={styles.statsGrid}>
-        {stats.map((s) => (
+        {loading.dashboard ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <div className={styles.statCard} key={i} style={{ opacity: 0.4 }}>
+              <div className={styles.statIcon} style={{ background: '#2a2d3e' }} />
+              <div className={styles.statInfo}>
+                <div className={styles.statValue}>—</div>
+                <div className={styles.statLabel}>Loading…</div>
+              </div>
+            </div>
+          ))
+        ) : stats.map((s) => (
           <div className={styles.statCard} key={s.labelKey}>
             <div className={styles.statIcon} style={{ background: s.bg, color: s.color }}>
               {s.icon}
@@ -45,7 +76,6 @@ function DashboardHome() {
         ))}
       </div>
 
-      {/* Progress + Activity */}
       <div className={styles.twoCol}>
 
         {/* Topic progress */}
@@ -55,16 +85,20 @@ function DashboardHome() {
             <Link to="/dashboard/topics" className={styles.sectionLink}>View all</Link>
           </div>
           <div className={styles.progressList}>
-            {topicProgress.map((tp) => (
-              <div className={styles.progressItem} key={tp.label}>
+            {topicProgress.length === 0 ? (
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                Start a topic to see your progress here.
+              </p>
+            ) : topicProgress.map((tp) => (
+              <div className={styles.progressItem} key={tp.category}>
                 <div className={styles.progressMeta}>
-                  <span className={styles.progressLabel}>{tp.label}</span>
-                  <span className={styles.progressPct}>{tp.pct}%</span>
+                  <span className={styles.progressLabel}>{tp.category}</span>
+                  <span className={styles.progressPct}>{tp.avgProgress}%</span>
                 </div>
                 <div className={styles.progressTrack}>
                   <div
                     className={styles.progressFill}
-                    style={{ width: `${tp.pct}%`, background: tp.color }}
+                    style={{ width: `${tp.avgProgress}%`, background: CATEGORY_COLORS[tp.category] || '#6c63ff' }}
                   />
                 </div>
               </div>
@@ -78,11 +112,17 @@ function DashboardHome() {
             <span className={styles.sectionTitle}>Recent Activity</span>
           </div>
           <div className={styles.activityList}>
-            {activity.map((a, i) => (
+            {activity.length === 0 ? (
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                No activity yet. Complete a quiz or review flashcards to get started!
+              </p>
+            ) : activity.map((a, i) => (
               <div className={styles.activityItem} key={i}>
-                <div className={styles.activityDot} style={{ background: a.color }} />
+                <div className={styles.activityDot} style={{ background: CATEGORY_COLORS[a.color] || a.color }} />
                 <span className={styles.activityText}>{a.text}</span>
-                <span className={styles.activityTime}>{a.time}</span>
+                <span className={styles.activityTime}>
+                  {new Date(a.time).toLocaleDateString()}
+                </span>
               </div>
             ))}
           </div>
@@ -95,7 +135,7 @@ function DashboardHome() {
           <span className={styles.sectionTitle}>Quick Start</span>
         </div>
         <div className={styles.quickGrid}>
-          {quickCards.map((card) => (
+          {QUICK_CARDS.map((card) => (
             <Link to={card.path} className={styles.quickCard} key={card.title}>
               <span className={styles.quickIcon}>{card.icon}</span>
               <div className={styles.quickTitle}>{card.title}</div>
@@ -109,20 +149,6 @@ function DashboardHome() {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
-// Stub sections — will be built out in future steps
-// ─────────────────────────────────────────────────────────────
-function ComingSoon({ icon, title, sub }) {
-  return (
-    <div className={styles.comingSoon}>
-      <div className={styles.comingSoonIcon}>{icon}</div>
-      <div className={styles.comingSoonTitle}>{title}</div>
-      <div className={styles.comingSoonSub}>{sub}</div>
-    </div>
-  )
-}
-
-// Maps section prop → which content to render
 const SECTIONS = {
   topics:     <Topics />,
   quizzes:    <Quizzes />,
@@ -131,15 +157,10 @@ const SECTIONS = {
   profile:    <Profile />,
 }
 
-// ─────────────────────────────────────────────────────────────
-// Dashboard — the layout shell
-// ─────────────────────────────────────────────────────────────
 function Dashboard({ section }) {
   const location = useLocation()
-
-  // Sidebar state: collapsed (desktop) and mobileOpen (phone/tablet)
-  const [collapsed,   setCollapsed]   = useState(false)
-  const [mobileOpen,  setMobileOpen]  = useState(false)
+  const [collapsed,  setCollapsed]  = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   const content = section ? SECTIONS[section] : <DashboardHome />
 

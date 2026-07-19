@@ -1,41 +1,42 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppContext } from '../../context/AppContext'
 import styles from './FlashCard.module.scss'
-import flashcardsData from '../../data/flashcards.json'
+
 function FlashCards() {
   const { t } = useTranslation()
+  const { authAxios, refreshDashboard, loadUser } = useAppContext()
 
-  // 'browse' = deck list, 'study' = active study session
+  const [decks, setDecks] = useState([])
+  const [loading, setLoading] = useState(true)
   const [view, setView] = useState('browse')
-
-  // The deck the user picked
   const [activeDeck, setActiveDeck] = useState(null)
-
-  // Index of the current card in the deck
   const [cardIndex, setCardIndex] = useState(0)
-
-  // Whether the current card is flipped (showing answer)
   const [flipped, setFlipped] = useState(false)
-
-  // Cards the user marked "know it"
   const [known, setKnown] = useState([])
-
-  // Cards the user marked "study again"
   const [again, setAgain] = useState([])
-    const decks = flashcardsData
+  const [sessionSaved, setSessionSaved] = useState(false)
 
-  const startDeck = (deck) => {
-    setActiveDeck(deck)
+  useEffect(() => {
+    authAxios('get', '/flashcards')
+      .then(res => setDecks(res.data.map(d => ({ ...d, id: d.deckId }))))
+      .catch(err => console.error('Failed to load decks:', err))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const startDeck = async (deck) => {
+    const res = await authAxios('get', `/flashcards/${deck.id}`)
+    const fullDeck = { ...res.data, id: res.data.deckId }
+    setActiveDeck(fullDeck)
     setCardIndex(0)
     setFlipped(false)
     setKnown([])
     setAgain([])
+    setSessionSaved(false)
     setView('study')
   }
 
-  const flipCard = () => {
-    setFlipped((f) => !f)
-  }
+  const flipCard = () => setFlipped((f) => !f)
 
   const markKnown = () => {
     setKnown((prev) => [...prev, cardIndex])
@@ -63,7 +64,25 @@ function FlashCards() {
     setFlipped(false)
     setKnown([])
     setAgain([])
+    setSessionSaved(false)
   }
+
+  useEffect(() => {
+    if (view !== 'results' || !activeDeck || sessionSaved) return
+
+    setSessionSaved(true)
+
+    authAxios('post', `/flashcards/${activeDeck.id}/session`, {
+      deckTitle:    activeDeck.title,
+      deckCategory: activeDeck.category,
+      knownCount:   known.length,
+      againCount:   again.length,
+      totalCards:   activeDeck.cards.length,
+    })
+      .then(() => { refreshDashboard(); loadUser() })
+      .catch((err) => console.error('Failed to save flashcard session:', err))
+  }, [view])
+
   return (
     <div className={styles.flashcardsPage}>
 
@@ -77,26 +96,32 @@ function FlashCards() {
             </div>
           </div>
 
-          <div className={styles.decksGrid}>
-            {decks.map((deck) => (
-              <div className={styles.deckCard} key={deck.id}>
-                <div className={styles.deckTop}>
-                  <span className={styles.deckIcon}>{deck.icon}</span>
-                  <span className={`${styles.badge} ${styles[deck.category]}`}>
-                    {deck.category}
-                  </span>
+          {loading ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '40vh', color: 'var(--text-secondary)' }}>
+              Loading decks…
+            </div>
+          ) : (
+            <div className={styles.decksGrid}>
+              {decks.map((deck) => (
+                <div className={styles.deckCard} key={deck.id}>
+                  <div className={styles.deckTop}>
+                    <span className={styles.deckIcon}>{deck.icon}</span>
+                    <span className={`${styles.badge} ${styles[deck.category]}`}>
+                      {deck.category}
+                    </span>
+                  </div>
+                  <h3 className={styles.deckTitle}>{deck.title}</h3>
+                  <p className={styles.deckCount}>{deck.cardCount} cards</p>
+                  <button
+                    className={styles.studyBtn}
+                    onClick={() => startDeck(deck)}
+                  >
+                    📖 Study Deck
+                  </button>
                 </div>
-                <h3 className={styles.deckTitle}>{deck.title}</h3>
-                <p className={styles.deckCount}>{deck.cardCount} cards</p>
-                <button
-                  className={styles.studyBtn}
-                  onClick={() => startDeck(deck)}
-                >
-                  📖 Study Deck
-                </button>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </>
       )}
 
@@ -104,7 +129,6 @@ function FlashCards() {
       {view === 'study' && activeDeck && (
         <div className={styles.studyView}>
 
-          {/* Top bar */}
           <div className={styles.studyTopBar}>
             <button className={styles.backBtn} onClick={resetDeck}>← Back</button>
             <span className={styles.studyProgress}>
@@ -116,23 +140,20 @@ function FlashCards() {
             </div>
           </div>
 
-          {/* Progress bar */}
           <div className={styles.progressTrack}>
             <div
               className={styles.progressFill}
-              style={{ width: `${((cardIndex) / activeDeck.cards.length) * 100}%` }}
+              style={{ width: `${(cardIndex / activeDeck.cards.length) * 100}%` }}
             />
           </div>
 
-          {/* The card — clicking flips it */}
-          {/* The flipped class triggers the CSS 3D rotation */}
-          <div
+          <button
+            type="button"
             className={`${styles.cardWrapper} ${flipped ? styles.flipped : ''}`}
             onClick={flipCard}
+            aria-label={flipped ? 'Card showing answer — click to flip back' : 'Click to reveal answer'}
           >
             <div className={styles.cardInner}>
-
-              {/* Front face — question */}
               <div className={styles.cardFront}>
                 <span className={styles.cardLabel}>Question</span>
                 <p className={styles.cardText}>
@@ -140,19 +161,15 @@ function FlashCards() {
                 </p>
                 <span className={styles.cardHint}>Click to reveal answer</span>
               </div>
-
-              {/* Back face — answer */}
               <div className={styles.cardBack}>
                 <span className={styles.cardLabel}>Answer</span>
                 <p className={styles.cardText}>
                   {activeDeck.cards[cardIndex].back}
                 </p>
               </div>
-
             </div>
-          </div>
+          </button>
 
-          {/* Action buttons — only show after card is flipped */}
           {flipped && (
             <div className={styles.actionRow}>
               <button className={styles.againBtn} onClick={markAgain}>
@@ -164,7 +181,6 @@ function FlashCards() {
             </div>
           )}
 
-          {/* Hint when not yet flipped */}
           {!flipped && (
             <p className={styles.flipHint}>👆 Click the card to flip it</p>
           )}
@@ -177,13 +193,15 @@ function FlashCards() {
         <div className={styles.resultsView}>
           <div className={styles.resultsCard}>
             <div className={styles.resultsEmoji}>
-              {known.length === activeDeck.cards.length ? '🏆' :
-               known.length >= activeDeck.cards.length / 2 ? '👍' : '📚'}
+              {(() => {
+                if (known.length === activeDeck.cards.length) return '🏆'
+                if (known.length >= activeDeck.cards.length / 2) return '👍'
+                return '📚'
+              })()}
             </div>
             <h2 className={styles.resultsTitle}>Session Complete!</h2>
             <p className={styles.resultsSubtitle}>{activeDeck.title}</p>
 
-            {/* Score breakdown */}
             <div className={styles.scoreRow}>
               <div className={styles.scoreBox}>
                 <span className={styles.scoreNum} style={{ color: '#28c76f' }}>
@@ -206,6 +224,12 @@ function FlashCards() {
                 <span className={styles.scoreLabel}>Score</span>
               </div>
             </div>
+
+            {sessionSaved && (
+              <p style={{ color: 'var(--accent)', fontSize: '0.8rem', marginBottom: '0.5rem' }}>
+                ✓ Session saved
+              </p>
+            )}
 
             <div className={styles.resultsActions}>
               <button className={styles.retryBtn} onClick={() => startDeck(activeDeck)}>
